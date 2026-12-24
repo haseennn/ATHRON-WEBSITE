@@ -1,0 +1,435 @@
+/* ATHRON — EVO (central robot concept) */
+
+/* ---------- 1. Hero ---------- */
+
+.scene--hero {
+  min-height: min(880px, calc(100svh - var(--nav-h)));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-items: center;
+}
+
+.hero__grid {
+  align-items: center;
+  row-gap: 3rem;
+}
+
+.hero__text {
+  grid-column: 1 / span 5;
+}
+
+.hero__figure {
+  grid-column: 7 / span 6;
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.hero h1 {
+  font-size: clamp(2.5rem, 6vw, 5.5rem);
+  line-height: 1.02;
+  margin-bottom: 1.5rem;
+}
+
+.hero .lead {
+  color: var(--muted);
+  margin-bottom: 2.25rem;
+}
+
+.concept-tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--line-strong);
+  font-family: var(--font-head);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hero__figure .concept-tag,
+.closing__inner .concept-tag {
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+/* ---------- Original layered humanoid ---------- */
+
+.evo-figure {
+  width: min(100%, 460px);
+}
+
+.evo-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.evo__head {
+  transform-box: view-box;
+  transform-origin: 260px 224px;
+  transition: transform 0.7s var(--ease);
+  will-change: transform;
+}
+
+.evo__ring {
+  transform-box: view-box;
+  animation: evo-spin 22s linear infinite;
+}
+
+.evo__ring--inner {
+  animation-duration: 14s;
+  animation-direction: reverse;
+}
+
+@keyframes evo-spin {
+  to { transform: rotate(360deg); }
+}
+
+.evo-part {
+  transition: filter 0.8s var(--ease);
+}
+
+.evo-part [stroke],
+.evo-part {
+  transition: filter 0.8s var(--ease), stroke 0.8s var(--ease);
+}
+
+.evo-figure[data-active="see"] [data-part="see"],
+.evo-figure[data-active="listen"] [data-part="listen"],
+.evo-figure[data-active="think"] [data-part="think"],
+.evo-figure[data-active="move"] [data-part="move"],
+.evo-figure[data-active="act"] [data-part="act"] {
+  filter: drop-shadow(0 0 12px rgba(255, 171, 46, 0.75));
+}
+
+.evo-figure[data-active="listen"] .evo__grille path {
+  stroke: #fff9ec;
+}
+
+.evo-figure[data-active="see"] .evo__visor-bar {
+  stroke: #fff9ec;
+}
+
+/* ---------- 2. Ability scroll story ---------- */
+
+.story-title,
+.scene__title {
+  font-size: clamp(2.25rem, 4.5vw, 3.75rem);
+  margin-top: 1.25rem;
+}
+
+.story__grid {
+  margin-top: clamp(2.5rem, 5vw, 4.5rem);
+  align-items: start;
+}
+
+.story__steps {
+  grid-column: 1 / span 6;
+}
+
+.story-step {
+  min-height: 76vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 46ch;
+  padding-left: 0;
+  border-left: 1px solid transparent;
+  transition: border-color 0.75s var(--ease), padding-left 0.75s var(--ease);
+}
+
+.story-step.is-active {
+  border-left-color: var(--amber);
+  padding-left: 1.5rem;
+}
+
+.story-step__num {
+  font-family: var(--font-head);
+  font-size: 0.8125rem;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  margin-bottom: 1rem;
+}
+
+.story-step.is-active .story-step__num {
+  color: var(--amber);
+}
+
+.story-step h3 {
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+  margin-bottom: 1rem;
+}
+
+.story-step p:last-child {
+  color: var(--muted);
+}
+
+.story-step.is-active p:last-child {
+  color: var(--text);
+}
+
+.story__figure {
+  grid-column: 8 / span 5;
+}
+
+.story__figure-inner {
+  display: flex;
+  justify-content: center;
+  padding: 1.5rem 0;
+}
+
+.story__stack {
+  display: none;
+}
+
+.ability-art {
+  display: block;
+  width: min(100%, 340px);
+  height: auto;
+  margin-inline: auto;
+  border: 1px solid var(--line);
+  background: radial-gradient(circle closest-side at 50% 50%, rgba(255, 171, 46, 0.06), transparent 80%), var(--surface);
+}
+
+/* ---------- 3. A day on campus timeline ---------- */
+
+.day__list {
+  list-style: none;
+  margin: clamp(2.5rem, 5vw, 4.5rem) 0 0;
+  padding: 0;
+  position: relative;
+}
+
+.day__list::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(255, 171, 46, 0.45) 12%, rgba(255, 171, 46, 0.45) 88%, transparent);
+}
+
+.day__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: center;
+  padding-block: clamp(2rem, 4vw, 3.5rem);
+}
+
+.day__art {
+  border: 1px solid var(--line);
+  background: radial-gradient(circle closest-side at 50% 55%, rgba(255, 171, 46, 0.06), transparent 82%), var(--surface);
+  overflow: hidden;
+}
+
+.day__art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.day__copy .day__step {
+  display: block;
+  font-family: var(--font-head);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--amber);
+  margin-bottom: 0.85rem;
+}
+
+.day__copy h3 {
+  font-size: clamp(1.375rem, 2.4vw, 1.875rem);
+  margin-bottom: 0.85rem;
+}
+
+.day__copy p {
+  color: var(--muted);
+}
+
+.day__item--flip .day__art {
+  order: 2;
+}
+
+.day__item--flip .day__copy {
+  order: 1;
+  text-align: right;
+}
+
+.day__item--flip .day__copy p {
+  margin-left: auto;
+}
+
+/* ---------- 4. System diagram ---------- */
+
+.system__stage {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  border: 1px solid var(--line);
+  background: radial-gradient(circle closest-side at 50% 50%, rgba(255, 171, 46, 0.05), transparent 82%), var(--surface);
+  overflow: hidden;
+}
+
+.system__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.system__svg text {
+  font-family: var(--font-head);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  fill: var(--muted);
+}
+
+.system__node--core text {
+  fill: var(--highlight);
+  font-size: 15px;
+}
+
+.system__pulses {
+  filter: drop-shadow(0 0 6px rgba(255, 226, 163, 0.9));
+}
+
+.system__ring {
+  transform-box: view-box;
+  animation: evo-spin 26s linear infinite;
+}
+
+.system__ring--rev {
+  animation-duration: 17s;
+  animation-direction: reverse;
+}
+
+/* ---------- 5. Closing ---------- */
+
+.scene--closing {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding-block: clamp(4rem, 8vw, 7rem);
+}
+
+.closing__inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.closing__inner .concept-tag {
+  top: -1.25rem;
+}
+
+.closing__inner h2 {
+  font-size: clamp(2rem, 4.2vw, 3.25rem);
+  max-width: 22ch;
+  margin-bottom: 1.25rem;
+}
+
+.closing__inner .btn {
+  margin-top: 2rem;
+}
+
+/* ---------- Responsive / stacked story ---------- */
+
+@media (max-width: 900px) {
+  .hero__figure {
+    grid-column: 1 / -1;
+    order: -1;
+    padding-top: 2rem;
+  }
+
+  .hero__text {
+    grid-column: 1 / -1;
+    order: 1;
+  }
+
+  .story__grid {
+    display: none;
+  }
+
+  .story__stack {
+    display: grid;
+    gap: 72px;
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+  }
+
+  .stack-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .stack-item .story-step {
+    min-height: 0;
+    max-width: 52ch;
+    border-left: 0;
+    padding-left: 0;
+  }
+
+  .day__list::before {
+    left: 1px;
+  }
+
+  .day__item,
+  .day__item--flip {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    padding-left: 1.5rem;
+    border-left: 1px solid rgba(255, 171, 46, 0.35);
+  }
+
+  .day__item--flip .day__art,
+  .day__item--flip .day__copy {
+    order: initial;
+    text-align: left;
+  }
+
+  .day__item--flip .day__copy p {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story__grid {
+    display: none;
+  }
+
+  .story__stack {
+    display: grid;
+    gap: 72px;
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+  }
+
+  .stack-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .stack-item .story-step {
+    min-height: 0;
+    max-width: 52ch;
+    border-left: 0;
+    padding-left: 0;
+  }
+
+  .system__pulses {
+    display: none;
+  }
+}

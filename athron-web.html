@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ATHRON in your pocket — ATHRON web concept</title>
+  <meta name="description" content="A concept for ATHRON web: one intelligence in a student's educational app, with voice, profile, college answers and a clear view of what ATHRON is doing.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23050914'/><rect x='9' y='4' width='14' height='24' rx='3' fill='none' stroke='%23ffab2e' stroke-width='2'/><circle cx='16' cy='16' r='3' fill='%23ffe2a3'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/web.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="wordmark" href="./index.html" aria-label="ATHRON home">ATHRON<span class="wordmark__dot">.</span></a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Toggle navigation">
+        <span></span><span></span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+        <a href="./index.html">Vision</a>
+        <a href="./athron-web.html" aria-current="page">ATHRON web</a>
+        <a href="./evo.html">EVO</a>
+        <a href="./index.html#team">Team</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="scenes">
+
+      <!-- 1. Hero -->
+      <section id="top" class="scene scene--hero" aria-labelledby="hero-title">
+        <div class="wrap grid-12 hero__grid">
+          <div class="hero__text">
+            <p class="eyebrow">ATHRON web · Concept</p>
+            <h1 id="hero-title">ATHRON in your pocket.</h1>
+            <p class="lead">One intelligence will live inside a student's educational app — ready to talk, answer and show its work.</p>
+            <a class="btn btn--primary" href="#story">Explore the features <span class="btn__arrow" aria-hidden="true">→</span></a>
+          </div>
+          <div class="hero__phone">
+            <span class="concept-tag">Concept</span>
+            <div class="phone-device phone-device--hero">
+              <div class="phone-bezel">
+                <div class="phone-screen">
+                  <div class="phone-status" aria-hidden="true">
+                    <span class="phone-status__notch"></span>
+                    <svg viewBox="0 0 46 12" fill="none"><rect x="0" y="7" width="2.5" height="4" rx="0.5" fill="currentColor"/><rect x="4" y="5" width="2.5" height="6" rx="0.5" fill="currentColor"/><rect x="8" y="3" width="2.5" height="8" rx="0.5" fill="currentColor"/><rect x="18" y="2" width="16" height="9" rx="2" stroke="currentColor" stroke-width="1.2"/><rect x="20" y="4" width="11" height="5" rx="0.8" fill="currentColor"/><rect x="35" y="4" width="2" height="5" rx="0.5" fill="currentColor"/></svg>
+                  </div>
+                  <div class="phone-screen__content" data-screen-host>
+                    <!-- Six concept screens, cloned into the mobile stack by js/web.js -->
+                    <div class="screen-state is-active" data-screen="0">
+                      <p class="screen-state__tag">Voice</p>
+                      <span class="core-glyph" aria-hidden="true"></span>
+                      <div class="waveform" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                      <p class="screen-state__line">Listening…</p>
+                      <p class="screen-state__sub">ATHRON will reply by voice.</p>
+                      <span class="mic-orb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"/></svg></span>
+                    </div>
+                    <div class="screen-state" data-screen="1">
+                      <p class="screen-state__tag">Sign in</p>
+                      <h3 class="phone-h">Your profile</h3>
+                      <div class="mock-field"><span>Student ID</span></div>
+                      <div class="mock-field"><span>Password</span><span class="dots">••••••••</span></div>
+                      <div class="mock-btn">Sign in</div>
+                      <p class="screen-state__sub">ATHRON will open a space that is yours.</p>
+                    </div>
+                    <div class="screen-state" data-screen="2">
+                      <p class="screen-state__tag">Ask</p>
+                      <h3 class="phone-h">Ask about your college</h3>
+                      <div class="chat">
+                        <p class="chat__q">What's on campus today?</p>
+                        <p class="chat__a">Concept preview — ATHRON will answer using your college's information.</p>
+                      </div>
+                      <p class="screen-state__sub">No live college data.</p>
+                    </div>
+                    <div class="screen-state" data-screen="3">
+                      <p class="screen-state__tag">Working</p>
+                      <h3 class="phone-h">See what ATHRON is doing</h3>
+                      <ol class="work-steps">
+                        <li class="is-done">Listening</li>
+                        <li class="is-now">Checking</li>
+                        <li>Preparing reply</li>
+                      </ol>
+                      <div class="work-bar"><span></span></div>
+                      <p class="screen-state__sub">ATHRON will show each step as it works.</p>
+                    </div>
+                    <div class="screen-state" data-screen="4">
+                      <p class="screen-state__tag">Inside your app</p>
+                      <div class="app-shell">
+                        <div class="app-shell__bar">Educational app</div>
+                        <div class="app-shell__tabs"><span>Home</span><span>Schedule</span><span class="is-on">ATHRON</span></div>
+                        <div class="app-shell__body"><span class="core-glyph" aria-hidden="true"></span><span>ATHRON</span></div>
+                      </div>
+                      <p class="screen-state__sub">ATHRON will be built inside your educational app.</p>
+                    </div>
+                    <div class="screen-state" data-screen="5">
+                      <p class="screen-state__tag">One screen</p>
+                      <div class="clean-screen">
+                        <span class="core-glyph core-glyph--lg" aria-hidden="true"></span>
+                        <span class="clean-screen__name">ATHRON</span>
+                        <span class="settings-btn" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></span>
+                      </div>
+                      <p class="screen-state__sub">One clean screen and one settings button.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Pinned scroll story (desktop) / stacked features (phones) -->
+      <section id="story" class="scene scene--story" aria-labelledby="story-title">
+        <div class="wrap">
+          <p class="eyebrow">Six features</p>
+          <h2 id="story-title" class="story-title">Built around one conversation.</h2>
+        </div>
+
+        <div class="wrap grid-12 story__grid">
+          <div class="story__steps">
+            <article class="story-step is-active" data-step="0">
+              <p class="story-step__num">01 / 06</p>
+              <h3>Talk naturally by voice and hear ATHRON reply</h3>
+              <p>Students will be able to speak with ATHRON inside the app and hear a reply, with a live waveform showing when it is listening.</p>
+            </article>
+            <article class="story-step" data-step="1">
+              <p class="story-step__num">02 / 06</p>
+              <h3>Sign in with ID and password to your own profile</h3>
+              <p>Each student will sign in with their ID and password to a personal profile — a place that belongs to them.</p>
+            </article>
+            <article class="story-step" data-step="2">
+              <p class="story-step__num">03 / 06</p>
+              <h3>Ask about your college</h3>
+              <p>ATHRON will answer everyday questions about college life, using information the app is given. No live college data appears in this concept.</p>
+            </article>
+            <article class="story-step" data-step="3">
+              <p class="story-step__num">04 / 06</p>
+              <h3>See what ATHRON is doing as it works</h3>
+              <p>Each step will be visible while ATHRON works, so students can follow what is happening instead of waiting on a blank screen.</p>
+            </article>
+            <article class="story-step" data-step="4">
+              <p class="story-step__num">05 / 06</p>
+              <h3>Built inside your educational app</h3>
+              <p>ATHRON will live inside the educational app students already use, rather than asking them to carry a separate tool.</p>
+            </article>
+            <article class="story-step" data-step="5">
+              <p class="story-step__num">06 / 06</p>
+              <h3>One clean screen and one settings button</h3>
+              <p>The interface will stay calm and clear: one main screen, and a single settings button when it is needed.</p>
+            </article>
+          </div>
+
+          <div class="story__device" aria-hidden="true">
+            <div class="story__device-inner">
+              <span class="concept-tag">Concept</span>
+              <div class="phone-device phone-device--story" data-story-phone>
+                <div class="phone-bezel">
+                  <div class="phone-screen">
+                    <div class="phone-status">
+                      <span class="phone-status__notch"></span>
+                      <svg viewBox="0 0 46 12" fill="none"><rect x="0" y="7" width="2.5" height="4" rx="0.5" fill="currentColor"/><rect x="4" y="5" width="2.5" height="6" rx="0.5" fill="currentColor"/><rect x="8" y="3" width="2.5" height="8" rx="0.5" fill="currentColor"/><rect x="18" y="2" width="16" height="9" rx="2" stroke="currentColor" stroke-width="1.2"/><rect x="20" y="4" width="11" height="5" rx="0.8" fill="currentColor"/><rect x="35" y="4" width="2" height="5" rx="0.5" fill="currentColor"/></svg>
+                    </div>
+                    <div class="phone-screen__content" data-story-screens></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- On phones (and reduced motion) every feature sits directly under its own phone state -->
+        <div class="wrap story__stack" data-story-stack></div>
+      </section>
+
+      <!-- 3. Scripted demo -->
+      <section id="demo" class="scene scene--demo" aria-labelledby="demo-title">
+        <div class="wrap">
+          <p class="eyebrow">Scripted demo</p>
+          <h2 id="demo-title">Try the feel</h2>
+          <p class="lead">Tap a sample question to preview the listening, thinking and answering states. This is a scripted demo — no live AI and no real college data.</p>
+
+          <div class="demo__grid">
+            <div class="demo__questions" role="group" aria-label="Sample scripted questions">
+              <button type="button" class="demo-q" data-q="0" aria-pressed="false"><span>01</span> Where is the library?</button>
+              <button type="button" class="demo-q" data-q="1" aria-pressed="false"><span>02</span> What's happening on campus?</button>
+              <button type="button" class="demo-q" data-q="2" aria-pressed="false"><span>03</span> How do I reach the help desk?</button>
+              <button type="button" class="demo-q" data-q="3" aria-pressed="false"><span>04</span> Remind me about events.</button>
+              <p class="demo__disclaimer">Scripted demo · Concept only · No live AI or college data</p>
+            </div>
+
+            <div class="demo__device">
+              <span class="concept-tag">Concept · Scripted demo</span>
+              <div class="phone-device phone-device--demo" aria-hidden="true">
+                <div class="phone-bezel">
+                  <div class="phone-screen">
+                    <div class="phone-status">
+                      <span class="phone-status__notch"></span>
+                      <svg viewBox="0 0 46 12" fill="none"><rect x="0" y="7" width="2.5" height="4" rx="0.5" fill="currentColor"/><rect x="4" y="5" width="2.5" height="6" rx="0.5" fill="currentColor"/><rect x="8" y="3" width="2.5" height="8" rx="0.5" fill="currentColor"/><rect x="18" y="2" width="16" height="9" rx="2" stroke="currentColor" stroke-width="1.2"/><rect x="20" y="4" width="11" height="5" rx="0.8" fill="currentColor"/><rect x="35" y="4" width="2" height="5" rx="0.5" fill="currentColor"/></svg>
+                    </div>
+                    <div class="demo__screen" data-demo-screen>
+                      <p class="screen-state__tag">Scripted demo</p>
+                      <span class="core-glyph" aria-hidden="true"></span>
+                      <p class="demo__state" data-demo-state>Ready when you are</p>
+                      <div class="waveform demo__wave" data-demo-wave aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                      <div class="demo__bubble" data-demo-bubble>
+                        <p class="demo__question" data-demo-question>Tap a question to begin the scripted preview.</p>
+                        <p class="demo__answer" data-demo-answer></p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <p class="demo__live muted" role="status" aria-live="polite" data-demo-live></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Connection to EVO -->
+      <section class="scene scene--connection" aria-labelledby="connection-title">
+        <div class="wrap">
+          <div class="connection__art" aria-hidden="true">
+            <svg viewBox="0 0 1000 260" fill="none" preserveAspectRatio="xMidYMid meet">
+              <defs>
+                <linearGradient id="lightLine" x1="220" y1="130" x2="780" y2="130" gradientUnits="userSpaceOnUse">
+                  <stop offset="0" stop-color="#ffab2e" stop-opacity="0.25"/>
+                  <stop offset="0.5" stop-color="#ffe2a3" stop-opacity="1"/>
+                  <stop offset="1" stop-color="#ffab2e" stop-opacity="0.25"/>
+                </linearGradient>
+              </defs>
+              <!-- Phone silhouette -->
+              <rect x="150" y="46" width="94" height="168" rx="16" fill="#0b1222" stroke="rgba(255,171,46,0.55)" stroke-width="1.5"/>
+              <rect x="158" y="55" width="78" height="150" rx="10" fill="#050914" stroke="rgba(127,147,184,0.3)"/>
+              <circle cx="197" cy="130" r="22" stroke="rgba(255,171,46,0.5)" stroke-dasharray="9 5"/>
+              <circle cx="197" cy="130" r="7" fill="#ffe2a3"/>
+              <!-- One line of light -->
+              <path d="M244 130 H756" stroke="url(#lightLine)" stroke-width="1.6"/>
+              <circle r="4" fill="#ffe2a3" class="connection__pulse">
+                <animateMotion dur="3.2s" repeatCount="indefinite" path="M244 130 H756"/>
+              </circle>
+              <!-- EVO silhouette -->
+              <g stroke="rgba(255,171,46,0.65)" stroke-width="1.4">
+                <path d="M774 72 L788 64 L848 64 L862 72 L856 104 L780 104 Z" fill="#0b1222"/>
+                <path d="M790 80 H846" stroke="#ffe2a3" stroke-width="2"/>
+                <path d="M780 114 L752 124 L742 178 L758 182 L774 146" fill="#0b1222"/>
+                <path d="M856 114 L884 124 L894 178 L878 182 L862 146" fill="#0b1222"/>
+                <path d="M786 114 L850 114 L860 174 L844 196 L792 196 L776 174 Z" fill="#0b1222"/>
+                <circle cx="818" cy="152" r="18" stroke="#ffab2e"/>
+                <circle cx="818" cy="152" r="9" stroke="#ffe2a3" stroke-dasharray="8 3"/>
+                <circle cx="818" cy="152" r="3.5" fill="#ffe2a3"/>
+              </g>
+            </svg>
+          </div>
+          <h2 id="connection-title" class="connection__title">Same intelligence, now with a body.</h2>
+          <a class="btn btn--quiet" href="./evo.html">Meet EVO <span class="btn__arrow" aria-hidden="true">→</span></a>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="site-footer" id="contact">
+    <div class="wrap footer__inner">
+      <div class="footer__brand">
+        <p class="footer__name">ATHRON<span class="wordmark__dot">.</span></p>
+        <p class="footer__note">One intelligence for a smarter campus.</p>
+      </div>
+      <div class="footer__contact">
+        <p class="footer__heading">Contact</p>
+        <div class="footer__lines">
+          <p class="footer__line"><a href="https://www.instagram.com/athron.ais/" target="_blank" rel="noopener noreferrer">@athron.ais</a></p>
+          <p class="footer__line">
+            <a href="mailto:athron.ais@gmail.com">athron.ais@gmail.com</a>
+            <button type="button" class="copy-btn" data-copy-email aria-label="Copy email address" title="Copy email address">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="11" height="11" rx="1.5"/><path d="M15 9V5.5A1.5 1.5 0 0 0 13.5 4h-8A1.5 1.5 0 0 0 4 5.5v8A1.5 1.5 0 0 0 5.5 15H9"/>
+              </svg>
+            </button>
+          </p>
+        </div>
+        <p class="copy-status" role="status" aria-live="polite" data-copy-status></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+  <script type="module" src="./js/web.js"></script>
+</body>
+</html>
