@@ -1,18 +1,67 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, RotateCcw, SkipForward, Volume2, VolumeX, Captions } from 'lucide-react';
 import { AmbientField } from '../../components/visual/AmbientField';
-import { NeuralCore } from '../../components/three/NeuralCore';
+import { NeuralCore, type NeuralCoreHandle } from '../../components/three/NeuralCore';
 import { EcosystemDiagram } from '../../components/visual/EcosystemDiagram';
 import { PhoneMockup } from '../../components/visual/PhoneMockup';
 import { EvoFigure } from '../../components/visual/EvoFigure';
 import { Reveal } from '../../components/animation/Reveal';
 import { useScrollScene } from '../../hooks/useScrollScene';
 import { scrollToElement } from '../../lib/scrollTo';
+import { useAthronIntro } from '../../hooks/useAthronIntro';
 
 export default function Home() {
   const scope = useRef<HTMLDivElement>(null);
+  const coreRef = useRef<NeuralCoreHandle>(null);
   useScrollScene(scope);
+
+  const intro = useAthronIntro();
+  const {
+    phase,
+    activeSegment,
+    revealedText,
+    isMuted,
+    subtitlesEnabled,
+    statusLabel,
+    supported,
+    activateFromUser,
+    replay,
+    skip,
+    toggleMute,
+    toggleSubtitles,
+  } = intro;
+
+  // Drive the WebGL/static core visual state.
+  useEffect(() => {
+    const mode =
+      phase === 'speaking'
+        ? 'speaking'
+        : phase === 'awakening'
+          ? 'awakening'
+          : phase === 'blocked'
+            ? 'awaiting'
+            : 'idle';
+    coreRef.current?.setVoiceMode(mode);
+  }, [phase]);
+
+  // Subtle "speaking energy" modulation from revealed text progression.
+  useEffect(() => {
+    if (phase !== 'speaking' || !activeSegment) {
+      coreRef.current?.setVoiceEnergy(0);
+      return;
+    }
+    const ratio = activeSegment.text.length > 0 ? revealedText.length / activeSegment.text.length : 0;
+    // Base energy plus a gentle variation based on character cadence.
+    const energy = 0.35 + Math.min(0.65, ratio * 0.6 + (revealedText.length % 12) * 0.01);
+    coreRef.current?.setVoiceEnergy(energy);
+  }, [phase, activeSegment, revealedText]);
+
+  const showSubtitles = subtitlesEnabled && (phase === 'speaking' || phase === 'awakening') && !!activeSegment;
+  const showSkip = phase === 'speaking' || phase === 'awakening';
+  const showReplay = phase === 'completed' || phase === 'blocked' || phase === 'unsupported' || phase === 'idle';
+  const showActivate = phase === 'blocked';
+  const showStatus = phase !== 'idle' || statusLabel === 'ATHRON ONLINE';
 
   return (
     <div ref={scope}>
@@ -58,9 +107,151 @@ export default function Home() {
               <div className="pointer-events-none absolute inset-[12%] rounded-full bg-electric/10 blur-3xl" />
               <div className="pointer-events-none absolute inset-[20%] rounded-full bg-gold/10 blur-2xl" />
               <NeuralCore
+                ref={coreRef}
                 className="h-full w-full"
-                label="ATHRON neural intelligence core � interactive"
+                label="ATHRON neural intelligence core - interactive"
+                voiceMode={
+                  phase === 'speaking'
+                    ? 'speaking'
+                    : phase === 'awakening'
+                      ? 'awakening'
+                      : phase === 'blocked'
+                        ? 'awaiting'
+                        : 'idle'
+                }
               />
+              {showActivate && (
+                <button
+                  type="button"
+                  onClick={activateFromUser}
+                  className="absolute inset-[10%] z-20 rounded-full"
+                  aria-label="Activate ATHRON voice introduction"
+                >
+                  <span className="sr-only">Activate ATHRON voice introduction</span>
+                </button>
+              )}
+            </div>
+
+            {/* Intro overlay: status, subtitles, controls */}
+            <div className="relative z-10 mx-auto mt-2 flex w-full max-w-[560px] flex-col items-center px-2 text-center sm:mt-0">
+              <div className="min-h-[1.25rem]">
+                {showStatus && (
+                  <p
+                    className={`font-mono text-[10px] tracking-[0.24em] uppercase transition-colors duration-500 ${
+                      phase === 'speaking'
+                        ? 'text-gold-light/90'
+                        : phase === 'awakening'
+                          ? 'text-ice/80'
+                          : phase === 'blocked'
+                            ? 'text-gold/80'
+                            : phase === 'completed'
+                              ? 'text-gold/85'
+                              : 'text-muted'
+                    }`}
+                    aria-live="polite"
+                  >
+                    <span className="mr-2 inline-block h-1 w-1 rounded-full bg-current align-middle opacity-80" />
+                    {statusLabel}
+                  </p>
+                )}
+              </div>
+
+              <div className="mt-4 min-h-[4.5rem] w-full sm:min-h-[4rem]">
+                {showSubtitles ? (
+                  <p
+                    key={activeSegment?.id}
+                    className="athron-subtitle font-display text-[15px] leading-relaxed tracking-[0.01em] text-chalk/90 sm:text-lg"
+                    aria-live="polite"
+                  >
+                    {revealedText}
+                    <span className="athron-subtitle-caret" aria-hidden="true" />
+                  </p>
+                ) : phase === 'blocked' ? (
+                  <div className="flex flex-col items-center gap-2">
+                    <p className="font-mono text-[10px] tracking-[0.22em] text-gold/85 uppercase">
+                      Tap to activate voice
+                    </p>
+                    <p className="font-display text-[15px] leading-relaxed tracking-[0.01em] text-silver/90 sm:text-lg">
+                      ATHRON is ready.{' '}
+                      <button
+                        type="button"
+                        onClick={activateFromUser}
+                        className="text-gold-light underline decoration-gold/30 underline-offset-4 transition-colors hover:text-gold"
+                      >
+                        Tap to activate voice.
+                      </button>
+                    </p>
+                  </div>
+                ) : phase === 'unsupported' ? (
+                  <p className="font-mono text-[11px] tracking-[0.08em] text-muted">
+                    Voice introduction is not supported on this browser.
+                  </p>
+                ) : phase === 'completed' ? (
+                  <p className="font-mono text-[11px] tracking-[0.12em] text-muted/90 uppercase">
+                    Introduction complete
+                  </p>
+                ) : (
+                  <p className="font-mono text-[11px] tracking-[0.12em] text-transparent select-none" aria-hidden="true">
+                    &nbsp;
+                  </p>
+                )}
+              </div>
+
+              <div className="mt-3 flex min-h-[2.25rem] flex-wrap items-center justify-center gap-2 sm:gap-3">
+                {showSkip && (
+                  <button
+                    type="button"
+                    onClick={skip}
+                    className="athron-voice-btn"
+                    aria-label="Skip introduction"
+                    title="Skip introduction"
+                  >
+                    <SkipForward size={14} aria-hidden="true" />
+                    <span>Skip</span>
+                  </button>
+                )}
+
+                {showReplay && supported && (
+                  <button
+                    type="button"
+                    onClick={replay}
+                    className="athron-voice-btn"
+                    aria-label="Replay introduction"
+                    title="Replay introduction"
+                  >
+                    <RotateCcw size={14} aria-hidden="true" />
+                    <span>Replay</span>
+                  </button>
+                )}
+
+                {supported && (
+                  <button
+                    type="button"
+                    onClick={toggleMute}
+                    className="athron-voice-btn"
+                    aria-label={isMuted ? 'Unmute ATHRON voice' : 'Mute ATHRON voice'}
+                    aria-pressed={isMuted}
+                    title={isMuted ? 'Unmute' : 'Mute'}
+                  >
+                    {isMuted ? <VolumeX size={14} aria-hidden="true" /> : <Volume2 size={14} aria-hidden="true" />}
+                    <span>{isMuted ? 'Muted' : 'Sound'}</span>
+                  </button>
+                )}
+
+                {supported && (
+                  <button
+                    type="button"
+                    onClick={toggleSubtitles}
+                    className="athron-voice-btn"
+                    aria-label={subtitlesEnabled ? 'Hide subtitles' : 'Show subtitles'}
+                    aria-pressed={subtitlesEnabled}
+                    title={subtitlesEnabled ? 'Hide subtitles' : 'Show subtitles'}
+                  >
+                    <Captions size={14} aria-hidden="true" />
+                    <span>{subtitlesEnabled ? 'Captions' : 'Captions off'}</span>
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>

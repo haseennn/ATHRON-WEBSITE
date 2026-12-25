@@ -688,6 +688,15 @@ export function createCore(container, options = {}) {
   let lastPulseCycle = -1;
   let pulseValue = -1;
 
+  // ---- Voice / intro state (driven externally) ----
+  // mode: 'idle' | 'awaiting' | 'awakening' | 'speaking'
+  let voiceMode = 'idle';
+  let voiceEnergyTarget = 0;
+  let voiceEnergy = 0;
+  let awakenLevel = 0;
+  let speakLevel = 0;
+  let nextSpeakPulse = 0;
+
   function toLocal(clientX, clientY, out) {
     const rect = container.getBoundingClientRect();
     const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
@@ -707,6 +716,24 @@ export function createCore(container, options = {}) {
     shockOrigin.copy(localPoint || new THREE.Vector3());
     if (shockOrigin.length() > 2.2) shockOrigin.setLength(2.2);
     shockAge = 0;
+  }
+
+  function setVoiceMode(mode) {
+    const allowed = ['idle', 'awaiting', 'awakening', 'speaking'];
+    voiceMode = allowed.includes(mode) ? mode : 'idle';
+    if (voiceMode === 'idle') {
+      voiceEnergyTarget = 0;
+    } else if (voiceMode === 'awaiting') {
+      voiceEnergyTarget = 0.12;
+    } else if (voiceMode === 'awakening') {
+      voiceEnergyTarget = 0.35;
+    }
+  }
+
+  function setVoiceEnergy(level) {
+    const n = Number(level);
+    if (!Number.isFinite(n)) return;
+    voiceEnergyTarget = clamp(n, 0, 1);
   }
 
   function onPointerDown(e) {
@@ -849,8 +876,29 @@ export function createCore(container, options = {}) {
     pointerOn = lerp(pointerOn, pointerOnTarget, reducedMotion ? 1 : Math.min(1, dt * 6));
     pointerLocal.lerp(pointerTarget, reducedMotion ? 1 : Math.min(1, dt * 8));
 
+    // Voice-driven state smoothing.
+    const awakenTarget = voiceMode === 'awakening' ? 1 : voiceMode === 'speaking' ? 1 : voiceMode === 'awaiting' ? 0.45 : 0;
+    const speakTarget = voiceMode === 'speaking' ? 1 : 0;
+    awakenLevel = lerp(awakenLevel, awakenTarget, reducedMotion ? 1 : 1 - Math.exp(-dt * (voiceMode === 'idle' ? 1.8 : 2.4)));
+    speakLevel = lerp(speakLevel, speakTarget, reducedMotion ? 1 : 1 - Math.exp(-dt * (speakTarget ? 3.2 : 2.0)));
+    const energyTarget = voiceMode === 'speaking'
+      ? clamp(0.35 + voiceEnergyTarget * 0.75, 0, 1)
+      : voiceMode === 'awakening'
+        ? 0.35
+        : voiceMode === 'awaiting'
+          ? (0.14 + 0.06 * (0.5 + 0.5 * Math.sin(time * 1.6)))
+          : 0;
+    voiceEnergy = lerp(voiceEnergy, energyTarget, reducedMotion ? 1 : 1 - Math.exp(-dt * 4.5));
+
+    // During speech, emit gentle periodic pulses for a "living" response.
+    if (!reducedMotion && voiceMode === 'speaking' && time >= nextSpeakPulse) {
+      triggerShock(new THREE.Vector3(0, 0, 0));
+      nextSpeakPulse = time + 1.15 + Math.random() * 0.9;
+    }
+    if (voiceMode !== 'speaking') nextSpeakPulse = time + 0.4;
+
     const responseBoost = shockAge >= 0 ? (1 - shockAge / SHOCK_DURATION) * 0.9 : 0;
-    const targetAttention = clamp(pointerOn * 0.75 + responseBoost, 0, 1);
+    const targetAttention = clamp(pointerOn * 0.75 + responseBoost + awakenLevel * 0.35 + voiceEnergy * 0.45, 0, 1.35);
     attention = lerp(attention, targetAttention, reducedMotion ? 1 : Math.min(1, dt * 4));
 
     pointerTiltX = lerp(pointerTiltX, pointerTiltTargetX, reducedMotion ? 1 : Math.min(1, dt * 2.2));
@@ -866,20 +914,25 @@ export function createCore(container, options = {}) {
       dragX = lerp(dragX, 0, Math.min(1, dt * 0.18 * settle));
     }
 
-    const targetRotX = clamp(dragX + (dragging ? 0 : pointerTiltX * 0.45), -0.72, 0.72);
-    const targetRotY = dragY + (dragging ? 0 : pointerTiltY * 0.35);
+    // Subtle voice-driven motion gives the core a sense of awareness.
+    const voiceSway = reducedMotion ? 0 : (awakenLevel * 0.04 * Math.sin(time * 0.55) + speakLevel * 0.02 * Math.sin(time * 1.8));
+    const targetRotX = clamp(dragX + (dragging ? 0 : pointerTiltX * 0.45) + voiceSway * 0.4, -0.72, 0.72);
+    const targetRotY = dragY + (dragging ? 0 : pointerTiltY * 0.35) + voiceSway;
     pivot.rotation.x = lerp(pivot.rotation.x, targetRotX, reducedMotion ? 1 : Math.min(1, dt * 5));
     pivot.rotation.y = lerp(pivot.rotation.y, targetRotY, reducedMotion ? 1 : Math.min(1, dt * 5));
 
     // Periodic pulse wave, synchronized in shader and ring mesh.
-    const cycle = reducedMotion ? -1 : Math.floor(time / PULSE_PERIOD);
+    const basePulsePeriod = PULSE_PERIOD;
+    const pulsePeriod = voiceMode === 'speaking' ? 2.4 : voiceMode === 'awakening' ? 3.0 : basePulsePeriod;
+    const cycle = reducedMotion ? -1 : Math.floor(time / pulsePeriod);
     if (cycle !== lastPulseCycle && cycle >= 0) lastPulseCycle = cycle;
-    pulseValue = cycle >= 0 ? (time % PULSE_PERIOD) / 1.9 : -1;
+    pulseValue = cycle >= 0 ? (time % pulsePeriod) / (voiceMode === 'speaking' ? 1.5 : 1.9) : -1;
     if (pulseValue >= 0 && pulseValue <= 1) {
       const r = lerp(0.18, 2.58, easeOutCubic(pulseValue));
       pulseRing.scale.setScalar(r);
       pulseRing.quaternion.copy(camera.quaternion);
-      pulseRing.material.opacity = 0.2 * (1 - pulseValue) ** 1.5;
+      const pulseOpacity = (voiceMode === 'speaking' ? 0.28 : voiceMode === 'awakening' ? 0.24 : 0.2) * (1 - pulseValue) ** 1.5;
+      pulseRing.material.opacity = pulseOpacity;
     } else {
       pulseRing.material.opacity = 0;
     }
@@ -901,37 +954,39 @@ export function createCore(container, options = {}) {
     // Sparks flowing inward along the spiral streams.
     for (let i = 0; i < sparkCount; i++) {
       const m = sparkMeta[i];
-      const t = reducedMotion ? m.phase : (m.phase + time * m.speed) % 1;
+      const speedMul = 1 + speakLevel * 0.45 + awakenLevel * 0.2;
+      const t = reducedMotion ? m.phase : (m.phase + time * m.speed * speedMul) % 1;
       spiralPoint(m.sid, t, tmpVec);
       sparkPos[i * 3] = tmpVec.x;
       sparkPos[i * 3 + 1] = tmpVec.y;
       sparkPos[i * 3 + 2] = tmpVec.z;
-      sparkAlpha[i] = Math.sin(t * Math.PI) * 0.9;
+      sparkAlpha[i] = Math.sin(t * Math.PI) * (0.9 + speakLevel * 0.2);
     }
     sparkGeo.attributes.position.needsUpdate = true;
     sparkGeo.attributes.aAlpha.needsUpdate = true;
 
-    // Bands turning on their own axes (attention subtly accelerates, response adds a brief lift).
+    // Bands turning on their own axes (attention/voice subtly accelerates, response adds a brief lift).
     const intro = reducedMotion ? 1 : progress;
-    const speedBoost = 1 + attention * 0.35;
+    const speedBoost = 1 + attention * 0.35 + awakenLevel * 0.35 + speakLevel * 0.55;
     bands.forEach((band) => {
       if (!reducedMotion) {
         band.spinner.rotation.z += band.spec.speed * dt * speedBoost;
-        band.holder.rotation.y += band.spec.wobble * dt * (1 + attention * 0.2);
+        band.holder.rotation.y += band.spec.wobble * dt * (1 + attention * 0.2 + speakLevel * 0.35);
         band.holder.rotation.x += band.spec.wobble * 0.25 * dt;
       }
-      band.mat.opacity = (0.74 + attention * 0.08 + responseBoost * 0.1) * intro;
-      band.holder.scale.setScalar(lerp(0.86, 1, intro) * (1 + attention * 0.01));
+      band.mat.opacity = clamp((0.74 + attention * 0.08 + responseBoost * 0.1 + awakenLevel * 0.12 + speakLevel * 0.08) * intro, 0, 1);
+      band.holder.scale.setScalar(lerp(0.86, 1, intro) * (1 + attention * 0.01 + awakenLevel * 0.015 + speakLevel * 0.01));
     });
 
-    const breath = reducedMotion ? 0 : Math.sin(time * 0.85);
-    const pulseGlow = 1 + attention * 0.12 + responseBoost * 0.18;
-    glow.scale.setScalar((1.18 + breath * 0.09) * intro * pulseGlow);
-    glowMat.opacity = clamp((0.72 + breath * 0.06 + attention * 0.08 + responseBoost * 0.12) * intro, 0, 1);
-    haloMat.opacity = clamp((0.12 + breath * 0.02 + attention * 0.03) * intro, 0, 0.24);
-    halo.scale.setScalar((2.7 + attention * 0.12) * intro);
-    sparkMat.uniforms.uDim.value = intro * (1 + attention * 0.15);
-    particleMat.uniforms.uDim.value = 1 + attention * 0.08;
+    const breath = reducedMotion ? 0 : Math.sin(time * (0.85 + speakLevel * 0.55));
+    const speakPulse = reducedMotion ? 0 : (0.5 + 0.5 * Math.sin(time * 2.4)) * speakLevel * (0.25 + voiceEnergy * 0.35);
+    const pulseGlow = 1 + attention * 0.12 + responseBoost * 0.18 + awakenLevel * 0.18 + speakPulse;
+    glow.scale.setScalar((1.18 + breath * 0.09 + speakLevel * 0.08) * intro * pulseGlow);
+    glowMat.opacity = clamp((0.72 + breath * 0.06 + attention * 0.08 + responseBoost * 0.12 + awakenLevel * 0.12 + speakLevel * 0.1) * intro, 0, 1);
+    haloMat.opacity = clamp((0.12 + breath * 0.02 + attention * 0.03 + awakenLevel * 0.08 + speakLevel * 0.06) * intro, 0, 0.34);
+    halo.scale.setScalar((2.7 + attention * 0.12 + awakenLevel * 0.2 + speakPulse * 0.25) * intro);
+    sparkMat.uniforms.uDim.value = intro * (1 + attention * 0.15 + speakLevel * 0.25);
+    particleMat.uniforms.uDim.value = 1 + attention * 0.08 + awakenLevel * 0.1 + speakLevel * 0.12;
   }
 
   container.setAttribute('tabindex', '0');
@@ -964,6 +1019,8 @@ export function createCore(container, options = {}) {
   return {
     available: true,
     pulse() { triggerShock(new THREE.Vector3()); },
+    setVoiceMode(mode) { setVoiceMode(mode); },
+    setVoiceEnergy(level) { setVoiceEnergy(level); },
     dispose() {
       stopLoop();
       observer.disconnect();

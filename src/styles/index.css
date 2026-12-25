@@ -293,3 +293,134 @@
     transition-duration: 0.001ms !important;
   }
 }
+/* ATHRON voice intro */
+.athron-subtitle {
+  animation: athron-subtitle-in 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  text-wrap: balance;
+}
+
+.athron-subtitle-caret {
+  display: inline-block;
+  width: 0.45em;
+  height: 0.85em;
+  margin-left: 0.18em;
+  vertical-align: -0.08em;
+  background: linear-gradient(180deg, rgba(240, 207, 131, 0.9), rgba(214, 168, 75, 0.2));
+  opacity: 0.55;
+  animation: athron-caret 900ms ease-in-out infinite;
+}
+
+@keyframes athron-subtitle-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes athron-caret {
+  0%, 100% { opacity: 0.15; transform: scaleY(0.7); }
+  50% { opacity: 0.75; transform: scaleY(1); }
+}
+
+.athron-voice-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 32px;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid rgba(168, 175, 186, 0.16);
+  background: rgba(13, 16, 24, 0.35);
+  color: #a8afba;
+  font-family: 'IBM Plex Mono', Consolas, monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: color 0.25s ease, border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.athron-voice-btn:hover {
+  color: #f0cf83;
+  border-color: rgba(214, 168, 75, 0.35);
+  background: rgba(214, 168, 75, 0.06);
+  transform: translateY(-1px);
+}
+.athron-voice-btn:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 2px;
+}
+.athron-voice-btn[aria-pressed='true'] {
+  border-color: rgba(214, 168, 75, 0.28);
+  color: #d6a84b;
+}
+
+/* Static orb voice-state enhancements */
+.athron-static-orb.is-awaiting .athron-static-glow {
+  opacity: 0.9;
+  transform: scale(1.03);
+}
+.athron-static-orb.is-awaiting .athron-static-core-dot,
+.athron-static-orb.is-awakening .athron-static-core-dot,
+.athron-static-orb.is-speaking .athron-static-core-dot {
+  box-shadow: 0 0 36px rgba(240, 207, 131, 1), 0 0 90px rgba(214, 168, 75, 0.7);
+}
+
+.athron-static-orb.is-awakening .athron-static-glow {
+  animation: athron-static-awaken 1.6s ease-in-out infinite;
+}
+.athron-static-orb.is-awakening .athron-static-glow-gold {
+  animation-duration: 1.8s;
+  opacity: 0.95;
+}
+.athron-static-orb.is-awakening .athron-static-core {
+  transform: scale(1.15);
+  opacity: 0.95;
+}
+
+.athron-static-orb.is-speaking .athron-static-glow {
+  animation: athron-static-speak-glow 1.4s ease-in-out infinite;
+}
+.athron-static-orb.is-speaking .athron-static-glow-gold {
+  animation-duration: 1.2s;
+  opacity: 1;
+}
+.athron-static-orb.is-speaking .athron-static-core {
+  animation: athron-static-speak-core 0.9s ease-in-out infinite;
+}
+.athron-static-orb.is-speaking .athron-static-core-dot {
+  animation: athron-static-speak-dot 0.9s ease-in-out infinite;
+}
+
+@keyframes athron-static-awaken {
+  0%, 100% { transform: scale(1); opacity: 0.55; }
+  50% { transform: scale(1.08); opacity: 0.95; }
+}
+@keyframes athron-static-speak-glow {
+  0%, 100% { transform: scale(1); opacity: 0.7; }
+  50% { transform: scale(1.12); opacity: 1; }
+}
+@keyframes athron-static-speak-core {
+  0%, 100% { transform: scale(1); opacity: 0.75; }
+  50% { transform: scale(1.28); opacity: 1; }
+}
+@keyframes athron-static-speak-dot {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.35); opacity: 1; }
+}
+
+@media (max-width: 640px) {
+  .athron-voice-btn span {
+    display: none;
+  }
+  .athron-voice-btn {
+    padding-inline: 0.6rem;
+    min-width: 32px;
+    justify-content: center;
+  }
+}
