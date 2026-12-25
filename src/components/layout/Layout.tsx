@@ -5,6 +5,7 @@ import { Header } from '../navigation/Header';
 import { Footer } from './Footer';
 import { SITE } from '../../data/site';
 import { NAV_ITEMS } from '../../data/navigation';
+import { scrollToElement } from '../../lib/scrollTo';
 
 export function Layout() {
   const location = useLocation();
@@ -13,8 +14,8 @@ export function Layout() {
   useEffect(() => {
     const item = NAV_ITEMS.find((n) => n.path === location.pathname);
     const title = item && item.path !== '/'
-      ? `${item.label} â€” ATHRON Intelligence System`
-      : 'ATHRON Intelligence System â€” One Intelligence. Multiple Forms.';
+      ? `${item.label} — ATHRON Intelligence System`
+      : 'ATHRON Intelligence System — One Intelligence. Multiple Forms.';
     document.title = title;
     const desc = document.querySelector('meta[name="description"]');
     if (desc) {
@@ -24,10 +25,14 @@ export function Layout() {
     if (canonical) {
       canonical.setAttribute('href', `${SITE.url.replace(/\/$/, '')}/${location.pathname === '/' ? '' : `#${location.pathname}`}`);
     }
-    if (!location.hash) {
+    const scrollTo = (location.state as { scrollTo?: string } | null)?.scrollTo;
+    if (scrollTo) {
+      // Wait a frame for route content to mount.
+      requestAnimationFrame(() => scrollToElement(scrollTo));
+    } else if (!location.hash) {
       window.scrollTo({ top: 0, behavior: 'auto' });
     }
-  }, [location.pathname, location.hash]);
+  }, [location.pathname, location.hash, location.state]);
 
   return (
     <div className="flex min-h-screen flex-col bg-void pt-[72px]">

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { AmbientField } from '../../components/visual/AmbientField';
@@ -6,277 +6,226 @@ import { NeuralCore } from '../../components/three/NeuralCore';
 import { EcosystemDiagram } from '../../components/visual/EcosystemDiagram';
 import { PhoneMockup } from '../../components/visual/PhoneMockup';
 import { EvoFigure } from '../../components/visual/EvoFigure';
-import { SectionHeading } from '../../components/ui/SectionHeading';
 import { Reveal } from '../../components/animation/Reveal';
-import { CAPABILITIES, CAPABILITY_DOMAINS } from '../../data/capabilities';
-import { TEAM } from '../../data/team';
 import { useScrollScene } from '../../hooks/useScrollScene';
 import { scrollToElement } from '../../lib/scrollTo';
 
 export default function Home() {
   const scope = useRef<HTMLDivElement>(null);
-  const [domain, setDomain] = useState<string>('All');
   useScrollScene(scope);
-
-  const visibleCapabilities = domain === 'All'
-    ? CAPABILITIES
-    : CAPABILITIES.filter((c) => c.domain === domain);
 
   return (
     <div ref={scope}>
-      {/* 1. Cinematic hero */}
-      <section className="relative min-h-[calc(100svh-72px)] overflow-hidden border-b border-gold/10" aria-labelledby="home-title">
+      {/* 1. Hero */}
+      <section
+        className="relative min-h-[calc(100svh-72px)] overflow-hidden border-b border-gold/10"
+        aria-labelledby="home-title"
+      >
         <AmbientField />
-        <div className="shell relative grid items-center gap-10 py-16 lg:grid-cols-12 lg:py-20">
-          <div className="lg:col-span-6" data-parallax="18">
-            <p className="eyebrow">ATHRON INTELLIGENCE SYSTEM</p>
-            <h1 id="home-title" className="display-xl mt-7 text-balance">
-              ONE INTELLIGENCE.<br />
-              <span className="gold-text">MULTIPLE FORMS.</span>
-            </h1>
-            <p className="lead mt-8">
-              An intelligence system designed to connect people, applications and the physical world.
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_60%_at_68%_48%,rgba(22,123,255,0.12),transparent_72%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_40%_45%_at_68%_52%,rgba(214,168,75,0.14),transparent_70%)]" />
+
+        <div className="shell relative grid min-h-[calc(100svh-72px)] items-center gap-8 py-14 lg:grid-cols-12 lg:py-10">
+          <div className="relative z-10 lg:col-span-5" data-parallax="14">
+            <p className="eyebrow">
+              <span className="text-chalk/90">ATHRON</span>
+              <span className="mx-3 text-gold/40">/</span>
+              <span>INTELLIGENCE SYSTEM</span>
             </p>
-            <div className="mt-10 flex flex-wrap gap-3">
-              <Link to="/about" className="btn btn--primary">
-                Explore ATHRON <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-              <button type="button" onClick={() => scrollToElement('ecosystem')} className="btn btn--ghost">
-                Discover the ecosystem
+            <h1 id="home-title" className="display-xl mt-8 text-balance">
+              One intelligence.
+              <br />
+              <span className="gold-text">Infinite possibilities.</span>
+            </h1>
+            <p className="mt-8 max-w-sm font-display text-lg tracking-[0.01em] text-silver/90 sm:text-xl">
+              An evolving intelligence ecosystem.
+            </p>
+            <div className="mt-12">
+              <button
+                type="button"
+                onClick={() => scrollToElement('ecosystem')}
+                className="group inline-flex items-center gap-3 font-mono text-[10px] tracking-[0.24em] text-muted uppercase transition-colors hover:text-gold"
+                aria-label="Scroll to the ecosystem section"
+              >
+                <span className="h-px w-8 bg-gold/50 transition-all duration-300 group-hover:w-12 group-hover:bg-gold" />
+                Discover
               </button>
-            </div>
-            <div className="mt-12 flex flex-wrap gap-x-8 gap-y-3 font-mono text-[10px] tracking-[0.16em] text-muted uppercase">
-              <span>AIS / 001</span>
-              <span className="text-gold/60">·</span>
-              <span>Digital &amp; Physical</span>
-              <span className="text-gold/60">·</span>
-              <span>One Core</span>
             </div>
           </div>
 
-          <div className="relative lg:col-span-6" data-parallax="-22">
-            <div className="relative mx-auto aspect-square w-full max-w-[600px]">
-              <NeuralCore className="h-full w-full" />
-              <div className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center">
-                <span className="font-mono text-[9px] tracking-[0.24em] text-muted uppercase">
-                  Neural Core · Interactive
-                </span>
-              </div>
+          <div className="relative lg:col-span-7" data-parallax="-18">
+            <div className="relative mx-auto aspect-square w-full max-w-[720px]">
+              <div className="pointer-events-none absolute inset-[10%] rounded-full bg-electric/10 blur-3xl" />
+              <div className="pointer-events-none absolute inset-[18%] rounded-full bg-gold/10 blur-2xl" />
+              <NeuralCore
+                className="h-full w-full"
+                label="ATHRON neural intelligence core � interactive"
+              />
             </div>
           </div>
         </div>
+
         <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-gold/40 to-transparent" />
       </section>
 
-      {/* 2. Introduction */}
-      <section className="section-pad relative" aria-labelledby="intro-title">
-        <div className="shell grid gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-4">
-            <Reveal>
-              <p className="eyebrow">The idea</p>
-              <h2 id="intro-title" className="display-md mt-5">Not one interface.<br />One intelligence.</h2>
-            </Reveal>
-          </div>
-          <div className="lg:col-span-8">
-            <Reveal delay={0.08}>
-              <p className="font-display text-xl leading-relaxed text-chalk sm:text-2xl">
-                ATHRON is a central artificial intelligence system that can be integrated into different applications, robots and connected devices.
-              </p>
-              <p className="body-copy mt-7">
-                It is not a single chatbot, a mobile app or a robot. It is the intelligence behind them — designed to listen, understand, remember, plan and act across whichever form a person is using. A conversation begun on a phone can carry into a physical space; a robot can draw on the same shared understanding.
-              </p>
-              <div className="mt-10 grid gap-6 border-t border-gold/15 pt-8 sm:grid-cols-3">
-                {[
-                  ['01', 'ONE CORE', 'A unified intelligence at the centre.'],
-                  ['02', 'MANY FORMS', 'Mobile, robotic and connected experiences.'],
-                  ['03', 'SHARED CONTEXT', 'Understanding that travels with the person.'],
-                ].map(([n, title, text]) => (
-                  <div key={n}>
-                    <p className="font-mono text-[10px] tracking-[0.18em] text-gold">{n} / {title}</p>
-                    <p className="mt-3 text-sm leading-relaxed text-silver">{text}</p>
-                  </div>
-                ))}
-              </div>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. Ecosystem */}
-      <section id="ecosystem" className="section-pad relative border-y border-gold/10 bg-nearblack/40" aria-labelledby="ecosystem-title">
+      {/* 2. The ecosystem */}
+      <section
+        id="ecosystem"
+        className="section-pad relative overflow-hidden"
+        aria-labelledby="ecosystem-title"
+      >
+        <div className="pointer-events-none absolute left-1/2 top-0 h-px w-[min(72rem,90vw)] -translate-x-1/2 bg-gradient-to-r from-transparent via-gold/20 to-transparent" />
         <div className="shell">
-          <SectionHeading
-            eyebrow="The ecosystem"
-            id="ecosystem-title"
-            title="One centre. Multiple ways to meet it."
-            lead="ATHRON Intelligence is the centre of the ecosystem. It expresses itself through ATHRON Web in mobile applications, through ATHRON EVO in the physical world, and through other connected products."
-            align="center"
-            className="mb-16"
-          />
           <Reveal>
-            <EcosystemDiagram />
-          </Reveal>
-        </div>
-      </section>
-
-      {/* 4. Capabilities */}
-      <section className="section-pad relative" aria-labelledby="capabilities-title">
-        <div className="shell">
-          <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-            <SectionHeading
-              eyebrow="Capabilities"
-              id="capabilities-title"
-              title="What ATHRON is designed to embody."
-              lead="Ten areas of intelligence that shape how ATHRON listens, reasons, acts and connects."
-            />
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Filter capabilities by domain">
-              {['All', ...CAPABILITY_DOMAINS].map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => setDomain(item)}
-                  aria-pressed={domain === item}
-                  className={`rounded-sm border px-3.5 py-2 font-mono text-[10px] tracking-[0.14em] uppercase transition-colors ${
-                    domain === item
-                      ? 'border-gold bg-gold/15 text-gold-light'
-                      : 'border-white/10 text-muted hover:border-gold/35 hover:text-chalk'
-                  }`}
-                >
-                  {item}
-                </button>
-              ))}
+            <div className="max-w-2xl">
+              <p className="eyebrow">The ecosystem</p>
+              <h2 id="ecosystem-title" className="display-lg mt-6 text-balance">
+                Beyond the <span className="gold-text">screen.</span>
+              </h2>
             </div>
-          </div>
-
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {visibleCapabilities.map((cap, i) => (
-              <Reveal key={cap.id} delay={Math.min(i * 0.04, 0.24)}>
-                <article className="panel group flex h-full flex-col p-5 transition-colors duration-300 hover:border-gold/45">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-[10px] tracking-[0.18em] text-gold">{cap.index}</span>
-                    <span className="font-mono text-[9px] tracking-[0.12em] text-muted uppercase">{cap.domain}</span>
-                  </div>
-                  <h3 className="mt-6 font-display text-[1.05rem] leading-snug text-chalk">{cap.title}</h3>
-                  <p className="mt-3 flex-1 text-[13px] leading-relaxed text-silver">{cap.description}</p>
-                  <span className="mt-5 h-px w-8 bg-gold/40 transition-all duration-300 group-hover:w-full group-hover:bg-gold" />
-                </article>
-              </Reveal>
-            ))}
-          </div>
-          <p className="mt-8 font-mono text-[10px] tracking-[0.12em] text-muted">
-            Capabilities describe the intended identity and direction of ATHRON.
-          </p>
-        </div>
-      </section>
-
-      {/* 5. Philosophy */}
-      <section className="section-pad relative overflow-hidden border-y border-gold/10" aria-labelledby="philosophy-title">
-        <AmbientField />
-        <div className="shell relative max-w-4xl text-center">
-          <Reveal>
-            <p className="eyebrow justify-center">Philosophy</p>
-            <h2 id="philosophy-title" className="display-lg mt-7 text-balance">
-              “Intelligence should be <span className="gold-text">accessible to everyone.</span>”
-            </h2>
-            <p className="lead mx-auto mt-9">
-              ATHRON believes artificial intelligence should not be locked behind a single screen or a single kind of hardware. It should meet people where they are — in the applications they already open, in the spaces they move through, and in the language they naturally use.
-            </p>
-            <p className="body-copy mx-auto mt-6">
-              The same intelligence can be quiet and personal in a pocket, or present and conversational in a room. What matters is not the shape of the interface, but the feeling that technology understands context, respects attention and becomes genuinely useful in everyday life.
-            </p>
-            <div className="hairline mx-auto mt-12 max-w-xs" />
           </Reveal>
-        </div>
-      </section>
 
-      {/* 6. Product introductions */}
-      <section className="section-pad relative" aria-labelledby="products-title">
-        <div className="shell">
-          <SectionHeading
-            eyebrow="Two public forms"
-            id="products-title"
-            title="Digital presence. Physical presence."
-            lead="ATHRON Web and ATHRON EVO are two ways of meeting the same centre of intelligence."
-            className="mb-14"
-          />
-
-          <div className="grid gap-8 lg:grid-cols-2">
+          <div className="mt-16 grid gap-6 lg:grid-cols-2 lg:gap-8">
             <Reveal className="min-w-0">
-              <article className="panel relative flex h-full min-w-0 flex-col overflow-hidden p-6 sm:p-10">
-                <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-electric/10 blur-3xl" />
-                <p className="micro text-ice">03 / DIGITAL PRESENCE</p>
-                <h3 className="display-md mt-4">ATHRON Web</h3>
-                <p className="body-copy mt-4">
-                  A mobile application experience where people converse with ATHRON, speak by voice, view context and follow agentic tasks as they unfold.
-                </p>
-                <div className="relative my-10 flex justify-center">
-                  <PhoneMockup screen="conversation" className="scale-[0.9] origin-top" />
+              <Link
+                to="/web"
+                className="panel group relative flex h-full min-w-0 flex-col overflow-hidden p-7 sm:p-10"
+                aria-label="Explore ATHRON Web"
+              >
+                <div className="pointer-events-none absolute -right-16 -top-16 h-72 w-72 rounded-full bg-electric/12 blur-3xl transition-transform duration-700 group-hover:scale-110" />
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-ice/35 to-transparent" />
+                <div className="relative flex items-start justify-between gap-6">
+                  <div>
+                    <p className="micro text-ice">DIGITAL</p>
+                    <h3 className="mt-4 font-display text-4xl tracking-[0.03em] text-chalk sm:text-5xl">
+                      ATHRON <span className="text-ice">Web</span>
+                    </h3>
+                    <p className="mt-5 max-w-xs font-display text-lg text-silver sm:text-xl">
+                      Intelligence in your pocket.
+                    </p>
+                  </div>
+                  <span className="mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 text-muted transition-all duration-300 group-hover:border-ice/40 group-hover:text-ice">
+                    <ArrowUpRight size={18} aria-hidden="true" />
+                  </span>
                 </div>
-                <Link to="/web" className="btn btn--ghost mt-auto w-fit">
-                  Explore ATHRON Web <ArrowUpRight size={15} aria-hidden="true" />
-                </Link>
-              </article>
+
+                <div className="relative mt-10 flex flex-1 items-end justify-center pb-2">
+                  <div className="origin-bottom scale-[0.88] sm:scale-100">
+                    <PhoneMockup screen="conversation" />
+                  </div>
+                </div>
+              </Link>
             </Reveal>
 
             <Reveal delay={0.08} className="min-w-0">
-              <article className="panel relative flex h-full min-w-0 flex-col overflow-hidden p-6 sm:p-10">
-                <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-gold/10 blur-3xl" />
-                <p className="micro text-gold">04 / PHYSICAL PRESENCE</p>
-                <h3 className="display-md mt-4">ATHRON EVO</h3>
-                <p className="body-copy mt-4">
-                  A physical intelligent assistant that listens, speaks, perceives its surroundings and carries ATHRON into real-world environments with its own specialised intelligence.
-                </p>
-                <div className="relative my-6 flex justify-center">
-                  <EvoFigure focus="intelligence" interactive={false} className="w-full max-w-[300px]" />
+              <Link
+                to="/evo"
+                className="panel group relative flex h-full min-w-0 flex-col overflow-hidden p-7 sm:p-10"
+                aria-label="Meet ATHRON EVO"
+              >
+                <div className="pointer-events-none absolute -right-16 -top-16 h-72 w-72 rounded-full bg-gold/12 blur-3xl transition-transform duration-700 group-hover:scale-110" />
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/40 to-transparent" />
+                <div className="relative flex items-start justify-between gap-6">
+                  <div>
+                    <p className="micro text-gold">PHYSICAL</p>
+                    <h3 className="mt-4 font-display text-4xl tracking-[0.03em] text-chalk sm:text-5xl">
+                      ATHRON <span className="gold-text">EVO</span>
+                    </h3>
+                    <p className="mt-5 max-w-xs font-display text-lg text-silver sm:text-xl">
+                      Intelligence in the real world.
+                    </p>
+                  </div>
+                  <span className="mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 text-muted transition-all duration-300 group-hover:border-gold/40 group-hover:text-gold">
+                    <ArrowUpRight size={18} aria-hidden="true" />
+                  </span>
                 </div>
-                <Link to="/evo" className="btn btn--ghost mt-auto w-fit">
-                  Meet ATHRON EVO <ArrowUpRight size={15} aria-hidden="true" />
-                </Link>
-              </article>
+
+                <div className="relative mt-10 flex flex-1 items-end justify-center">
+                  <EvoFigure focus="intelligence" interactive={false} className="w-full max-w-[340px]" />
+                </div>
+              </Link>
             </Reveal>
           </div>
         </div>
       </section>
 
-      {/* 7. Team introduction */}
-      <section className="section-pad border-t border-gold/10 bg-nearblack/40" aria-labelledby="team-title">
-        <div className="shell">
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-            <SectionHeading eyebrow="The team" id="team-title" title="The people shaping ATHRON." />
-            <Link to="/team" className="btn btn--quiet w-fit">Meet the full team <ArrowUpRight size={15} aria-hidden="true" /></Link>
-          </div>
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {TEAM.map((member, i) => (
-              <Reveal key={member.id} delay={i * 0.05}>
-                <Link to="/team" className="panel group flex h-full flex-col p-6 transition-all duration-300 hover:border-gold/45 hover:-translate-y-1">
-                  <div className="flex items-center justify-between">
-                    <span className="flex h-14 w-14 items-center justify-center rounded-full border border-gold/35 bg-void font-display text-lg tracking-wider text-gold-light">
-                      {member.initials}
-                    </span>
-                    <span className="micro">{member.signature}</span>
-                  </div>
-                  <h3 className="mt-7 font-display text-lg text-chalk">{member.name}</h3>
-                  <p className="mt-2 flex-1 text-sm text-silver">{member.role}</p>
-                </Link>
-              </Reveal>
-            ))}
-          </div>
+      {/* 3. Connected intelligence */}
+      <section
+        className="section-pad relative overflow-hidden border-y border-gold/10 bg-nearblack/35"
+        aria-labelledby="connected-title"
+      >
+        <AmbientField />
+        <div className="shell relative">
+          <Reveal>
+            <div className="mx-auto max-w-3xl text-center">
+              <p className="eyebrow justify-center">Connected intelligence</p>
+              <h2 id="connected-title" className="display-lg mt-6 text-balance">
+                One connected <span className="gold-text">ecosystem.</span>
+              </h2>
+            </div>
+          </Reveal>
+
+          <Reveal delay={0.08}>
+            <div className="mx-auto mt-14 max-w-5xl">
+              <EcosystemDiagram />
+            </div>
+          </Reveal>
+
+          <Reveal delay={0.14}>
+            <div className="mx-auto mt-10 flex max-w-3xl items-center justify-center gap-6 font-mono text-[10px] tracking-[0.2em] text-muted uppercase sm:gap-10">
+              <span className="text-ice">ATHRON Web</span>
+              <span className="h-px flex-1 bg-gradient-to-r from-ice/40 via-gold/50 to-gold/40" />
+              <span className="text-gold">One Core</span>
+              <span className="h-px flex-1 bg-gradient-to-r from-gold/40 via-gold/50 to-ice/40" />
+              <span className="text-gold-light">ATHRON EVO</span>
+            </div>
+          </Reveal>
         </div>
       </section>
 
-      {/* 8. Final CTA */}
-      <section className="section-pad relative overflow-hidden" aria-labelledby="cta-title">
+      {/* 4. Philosophy */}
+      <section
+        id="vision"
+        className="relative flex min-h-[72svh] items-center overflow-hidden"
+        aria-labelledby="philosophy-title"
+      >
+        <div className="absolute inset-0 bg-void" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_50%_55%_at_50%_50%,rgba(214,168,75,0.13),transparent_72%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_30%_30%_at_50%_50%,rgba(22,123,255,0.08),transparent_70%)]" />
+        <div className="pointer-events-none absolute left-1/2 top-1/2 h-[min(70vw,38rem)] w-[min(70vw,38rem)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-gold/10" />
+        <div className="pointer-events-none absolute left-1/2 top-1/2 h-[min(52vw,28rem)] w-[min(52vw,28rem)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-gold/10" />
+        <div className="pointer-events-none absolute left-1/2 top-1/2 h-[min(34vw,18rem)] w-[min(34vw,18rem)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-electric/10" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/20 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-gold/20 to-transparent" />
+
+        <div className="shell relative py-24 text-center">
+          <Reveal>
+            <p className="eyebrow justify-center">Philosophy</p>
+            <h2
+              id="philosophy-title"
+              className="mx-auto mt-8 max-w-4xl font-display text-5xl leading-[0.95] tracking-[0.02em] text-chalk sm:text-7xl lg:text-8xl"
+            >
+              Built to <span className="gold-text">evolve.</span>
+            </h2>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 5. Closing */}
+      <section className="section-pad relative overflow-hidden" aria-labelledby="closing-title">
         <AmbientField />
         <div className="shell relative mx-auto max-w-3xl text-center">
-          <p className="eyebrow justify-center">Next step</p>
-          <h2 id="cta-title" className="display-xl mt-6 text-balance">Be part of <span className="gold-text">the intelligence.</span></h2>
-          <p className="lead mx-auto mt-7">
-            Whether you build, design, research or imagine — there is a place in the ATHRON journey for people who want to shape what intelligence becomes.
-          </p>
-          <div className="mt-10 flex flex-wrap justify-center gap-3">
-            <Link to="/join" className="btn btn--primary">Join ATHRON <ArrowRight size={16} aria-hidden="true" /></Link>
-            <Link to="/intelligence" className="btn btn--ghost">Explore ATHRON</Link>
-          </div>
+          <Reveal>
+            <p className="eyebrow justify-center">ATHRON</p>
+            <h2 id="closing-title" className="display-lg mt-7 text-balance">
+              The future is <span className="gold-text">taking shape.</span>
+            </h2>
+            <div className="mt-10">
+              <Link to="/intelligence" className="btn btn--primary">
+                Explore ATHRON <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </div>
+          </Reveal>
         </div>
       </section>
     </div>

@@ -27,7 +27,36 @@
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div data-fallback style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#08090d;color:#f5f6f8;font-family:Inter,system-ui,sans-serif;padding:2rem;text-align:center">
+        <div>
+          <p style="letter-spacing:.3em;color:#d6a84b;font-size:12px;margin:0 0 12px">ATHRON</p>
+          <p style="margin:0;color:#a8afba;font-size:14px">Loading…</p>
+        </div>
+      </div>
+    </div>
+    <noscript>
+      <style>[data-fallback] p:last-child{display:none}</style>
+      <div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#08090d;color:#f5f6f8;font-family:system-ui,sans-serif;padding:2rem;text-align:center">
+        <p style="color:#a8afba">JavaScript is required to view this site.</p>
+      </div>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      setTimeout(function () {
+        var root = document.getElementById('root');
+        var fallback = root && root.querySelector('[data-fallback]');
+        if (!fallback) return;
+        var isFile = location.protocol === 'file:';
+        fallback.innerHTML =
+          '<p style="letter-spacing:.3em;color:#d6a84b;font-size:12px;margin:0 0 12px">ATHRON</p>' +
+          '<p style="margin:0 0 10px;color:#f5f6f8;font-size:16px">' + (isFile ? 'This site needs to be served over HTTP.' : 'The site could not finish loading.') + '</p>' +
+          '<p style="margin:0;color:#a8afba;font-size:13px;line-height:1.8;max-width:36rem">' +
+          (isFile
+            ? 'Opening <code style="color:#f0cf83">index.html</code> directly will not work because this app uses JavaScript modules.<br>Run <code style="color:#f0cf83">npm run dev</code>, or <code style="color:#f0cf83">npm run build</code> then <code style="color:#f0cf83">npm run preview</code>.'
+            : 'Try refreshing the page. If you are deploying to GitHub Pages, make sure Pages is set to use <strong style="color:#f5f6f8">GitHub Actions</strong> as the source and that the latest deploy workflow succeeded.') +
+          '</p>';
+      }, 3000);
+    </script>
   </body>
 </html>

@@ -185,6 +185,7 @@ const PARTICLE_VERT = `
   uniform vec3 uShockOrigin;
   uniform float uShockAge;
   uniform float uPulse;
+  uniform float uAttention;
   varying float vAlpha;
   varying float vTone;
   varying float vGlow;
@@ -302,6 +303,9 @@ const PARTICLE_VERT = `
       float pband = exp(-pow((length(pos) - pr) * 5.5, 2.0)) * (1.0 - uPulse);
       glow += pband * 0.85;
     }
+
+    // Subtle attention state (pointer proximity).
+    glow += uAttention * 0.10;
 
     vec4 mv = modelViewMatrix * vec4(pos, 1.0);
     float twinkle = 0.72 + 0.28 * sin(uTime * (1.1 + aPhase) + aPhase * 9.0);
@@ -530,6 +534,7 @@ export function createCore(container, options = {}) {
       uShockAge: { value: -1 },
       uPulse: { value: -1 },
       uDim: { value: 1 },
+      uAttention: { value: 0 },
       uAmber: { value: AMBER },
       uHot: { value: HOT },
       uSteel: { value: STEEL },
@@ -659,6 +664,11 @@ export function createCore(container, options = {}) {
   let velY = 0;
   let pointerOnTarget = 0;
   let pointerOn = 0;
+  let attention = 0;
+  let pointerTiltX = 0;
+  let pointerTiltY = 0;
+  let pointerTiltTargetX = 0;
+  let pointerTiltTargetY = 0;
   const pointerLocal = new THREE.Vector3(99, 99, 99);
   const pointerTarget = new THREE.Vector3(99, 99, 99);
   const shockOrigin = new THREE.Vector3();
@@ -705,9 +715,17 @@ export function createCore(container, options = {}) {
     const inside = e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
     if (inside) {
       toLocal(e.clientX, e.clientY, pointerTarget);
-      pointerOnTarget = 1;
+      pointerOnTarget = e.pointerType === 'touch' ? 0.35 : 1;
+      if (e.pointerType !== 'touch') {
+        const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+        pointerTiltTargetY = nx * 0.18;
+        pointerTiltTargetX = ny * 0.12;
+      }
     } else {
       pointerOnTarget = 0;
+      pointerTiltTargetX = 0;
+      pointerTiltTargetY = 0;
     }
 
     if (!dragging) return;
@@ -734,6 +752,8 @@ export function createCore(container, options = {}) {
 
   function onPointerLeave() {
     pointerOnTarget = 0;
+    pointerTiltTargetX = 0;
+    pointerTiltTargetY = 0;
   }
 
   function onKeyDown(e) {
@@ -817,14 +837,27 @@ export function createCore(container, options = {}) {
     pointerOn = lerp(pointerOn, pointerOnTarget, reducedMotion ? 1 : Math.min(1, dt * 6));
     pointerLocal.lerp(pointerTarget, reducedMotion ? 1 : Math.min(1, dt * 8));
 
+    const responseBoost = shockAge >= 0 ? (1 - shockAge / SHOCK_DURATION) * 0.9 : 0;
+    const targetAttention = clamp(pointerOn * 0.75 + responseBoost, 0, 1);
+    attention = lerp(attention, targetAttention, reducedMotion ? 1 : Math.min(1, dt * 4));
+
+    pointerTiltX = lerp(pointerTiltX, pointerTiltTargetX, reducedMotion ? 1 : Math.min(1, dt * 2.2));
+    pointerTiltY = lerp(pointerTiltY, pointerTiltTargetY, reducedMotion ? 1 : Math.min(1, dt * 2.2));
+
     if (!dragging && !reducedMotion) {
       dragX = clamp(dragX + velX, -0.62, 0.62);
       dragY += velY;
       velX *= 0.92;
       velY *= 0.92;
+      // Gentle drift back toward neutral when there is no pointer influence.
+      const settle = 1 - clamp(pointerOn * 1.2, 0, 1);
+      dragX = lerp(dragX, 0, Math.min(1, dt * 0.18 * settle));
     }
-    pivot.rotation.x = lerp(pivot.rotation.x, dragX, reducedMotion ? 1 : Math.min(1, dt * 5));
-    pivot.rotation.y = lerp(pivot.rotation.y, dragY, reducedMotion ? 1 : Math.min(1, dt * 5));
+
+    const targetRotX = clamp(dragX + (dragging ? 0 : pointerTiltX * 0.45), -0.72, 0.72);
+    const targetRotY = dragY + (dragging ? 0 : pointerTiltY * 0.35);
+    pivot.rotation.x = lerp(pivot.rotation.x, targetRotX, reducedMotion ? 1 : Math.min(1, dt * 5));
+    pivot.rotation.y = lerp(pivot.rotation.y, targetRotY, reducedMotion ? 1 : Math.min(1, dt * 5));
 
     // Periodic pulse wave, synchronized in shader and ring mesh.
     const cycle = reducedMotion ? -1 : Math.floor(time / PULSE_PERIOD);
@@ -851,6 +884,7 @@ export function createCore(container, options = {}) {
     particleMat.uniforms.uShockOrigin.value.copy(shockOrigin);
     particleMat.uniforms.uShockAge.value = shockAge;
     particleMat.uniforms.uPulse.value = pulseValue;
+    particleMat.uniforms.uAttention.value = attention;
 
     // Sparks flowing inward along the spiral streams.
     for (let i = 0; i < sparkCount; i++) {
@@ -865,23 +899,27 @@ export function createCore(container, options = {}) {
     sparkGeo.attributes.position.needsUpdate = true;
     sparkGeo.attributes.aAlpha.needsUpdate = true;
 
-    // Bands turning on their own axes.
+    // Bands turning on their own axes (attention subtly accelerates, response adds a brief lift).
     const intro = reducedMotion ? 1 : progress;
+    const speedBoost = 1 + attention * 0.35;
     bands.forEach((band) => {
       if (!reducedMotion) {
-        band.spinner.rotation.z += band.spec.speed * dt;
-        band.holder.rotation.y += band.spec.wobble * dt;
+        band.spinner.rotation.z += band.spec.speed * dt * speedBoost;
+        band.holder.rotation.y += band.spec.wobble * dt * (1 + attention * 0.2);
         band.holder.rotation.x += band.spec.wobble * 0.25 * dt;
       }
-      band.mat.opacity = 0.74 * intro;
-      band.holder.scale.setScalar(lerp(0.86, 1, intro));
+      band.mat.opacity = (0.74 + attention * 0.08 + responseBoost * 0.1) * intro;
+      band.holder.scale.setScalar(lerp(0.86, 1, intro) * (1 + attention * 0.01));
     });
 
     const breath = reducedMotion ? 0 : Math.sin(time * 0.85);
-    glow.scale.setScalar((1.18 + breath * 0.09) * intro);
-    glowMat.opacity = (0.72 + breath * 0.06) * intro;
-    haloMat.opacity = (0.12 + breath * 0.02) * intro;
-    sparkMat.uniforms.uDim.value = intro;
+    const pulseGlow = 1 + attention * 0.12 + responseBoost * 0.18;
+    glow.scale.setScalar((1.18 + breath * 0.09) * intro * pulseGlow);
+    glowMat.opacity = clamp((0.72 + breath * 0.06 + attention * 0.08 + responseBoost * 0.12) * intro, 0, 1);
+    haloMat.opacity = clamp((0.12 + breath * 0.02 + attention * 0.03) * intro, 0, 0.24);
+    halo.scale.setScalar((2.7 + attention * 0.12) * intro);
+    sparkMat.uniforms.uDim.value = intro * (1 + attention * 0.15);
+    particleMat.uniforms.uDim.value = 1 + attention * 0.08;
   }
 
   container.setAttribute('tabindex', '0');
