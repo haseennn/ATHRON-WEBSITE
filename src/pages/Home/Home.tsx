@@ -54,12 +54,12 @@ export default function Home() {
           </div>
 
           <div className="relative lg:col-span-7" data-parallax="-18">
-            <div className="relative mx-auto aspect-square w-full max-w-[720px]">
-              <div className="pointer-events-none absolute inset-[10%] rounded-full bg-electric/10 blur-3xl" />
-              <div className="pointer-events-none absolute inset-[18%] rounded-full bg-gold/10 blur-2xl" />
+            <div className="relative mx-auto aspect-square w-full max-w-[min(72vw,520px)] sm:max-w-[560px] lg:max-w-[720px]">
+              <div className="pointer-events-none absolute inset-[12%] rounded-full bg-electric/10 blur-3xl" />
+              <div className="pointer-events-none absolute inset-[20%] rounded-full bg-gold/10 blur-2xl" />
               <NeuralCore
                 className="h-full w-full"
-                label="ATHRON neural intelligence core — interactive"
+                label="ATHRON neural intelligence core ï¿½ interactive"
               />
             </div>
           </div>

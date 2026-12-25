@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { AthronSymbol } from '../brand/AthronSymbol';
 import type { CoreInstance } from '../../three/core';
 
 interface NeuralCoreProps {
@@ -26,7 +25,7 @@ function shouldUseStaticCore(): boolean {
 
 export function NeuralCore({
   className = '',
-  label = 'ATHRON Neural Core — drag to rotate, click for a pulse',
+  label = 'ATHRON holographic intelligence core - drag to rotate, click for a pulse',
   compact = false,
 }: NeuralCoreProps) {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -40,7 +39,7 @@ export function NeuralCore({
 
     let cancelled = false;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // Reduced motion or very small screens use the crisp SVG core instead of WebGL.
+    // Reduced motion or very small screens use a static holographic orb instead of WebGL.
     if (reduced || (compact && window.innerWidth < 640) || shouldUseStaticCore()) {
       setFallback(true);
       return;
@@ -105,23 +104,33 @@ export function NeuralCore({
 
   return (
     <div
-      className={`relative isolate overflow-hidden ${className}`}
+      className={`relative isolate ${className}`}
       data-core-host
       data-core-state={ready ? 'webgl' : fallback ? 'static' : 'loading'}
+      style={{
+        maskImage: 'radial-gradient(circle at 50% 50%, black 62%, rgba(0,0,0,0.85) 74%, transparent 96%)',
+        WebkitMaskImage: 'radial-gradient(circle at 50% 50%, black 62%, rgba(0,0,0,0.85) 74%, transparent 96%)',
+      }}
     >
-      {/* Static holographic fallback — always visible until WebGL takes over */}
+      {/* Static holographic orb placeholder (no logo). Visible until WebGL takes over. */}
       <div
         className={`absolute inset-0 flex items-center justify-center transition-opacity duration-700 ${
-          ready ? 'opacity-0 pointer-events-none' : 'opacity-100'
+          ready ? 'pointer-events-none opacity-0' : 'opacity-100'
         }`}
         aria-hidden={ready}
       >
-        <div className="relative flex items-center justify-center w-[78%] aspect-square max-w-[520px]">
-          <div className="absolute inset-0 rounded-full holo-ring animate-orb-spin" style={{ animationDuration: '36s' }} />
-          <div className="absolute inset-[9%] rounded-full border border-dashed border-ice/20 animate-orb-spin-reverse" style={{ animationDuration: '48s' }} />
-          <div className="absolute inset-[19%] rounded-full border border-gold/30" />
-          <div className="absolute inset-[24%] rounded-full bg-gold/10 blur-2xl animate-breathe" />
-          <AthronSymbol size="72%" animated className="relative z-10 drop-shadow-[0_0_24px_rgba(214,168,75,0.35)]" />
+        <div className="relative flex aspect-square w-[78%] max-w-[520px] items-center justify-center">
+          <div className="absolute inset-[6%] rounded-full bg-electric/10 blur-3xl" />
+          <div className="absolute inset-[18%] rounded-full bg-gold/10 blur-2xl animate-breathe" />
+          <div className="absolute inset-0 rounded-full holo-ring animate-orb-spin" style={{ animationDuration: '38s' }} />
+          <div className="absolute inset-[10%] rounded-full border border-dashed border-ice/20 animate-orb-spin-reverse" style={{ animationDuration: '52s' }} />
+          <div className="absolute inset-[22%] rounded-full border border-gold/25 animate-orb-spin" style={{ animationDuration: '28s' }} />
+          <div className="absolute inset-[34%] rounded-full border border-ice/10 animate-orb-spin-reverse" style={{ animationDuration: '20s' }} />
+          <div className="absolute h-[18%] w-[18%] rounded-full bg-gold-light/70 blur-xl animate-breathe" />
+          <div className="absolute h-[5%] w-[5%] rounded-full bg-[#fff8e6] shadow-[0_0_28px_rgba(240,207,131,0.95),0_0_70px_rgba(214,168,75,0.55)]" />
+          <div className="absolute left-1/2 top-[18%] h-1 w-1 -translate-x-1/2 rounded-full bg-ice/80" />
+          <div className="absolute bottom-[22%] right-[24%] h-1 w-1 rounded-full bg-red/70" />
+          <div className="absolute left-[24%] top-[62%] h-1 w-1 rounded-full bg-gold-light/80" />
         </div>
       </div>
       <div ref={hostRef} className="absolute inset-0" />

@@ -8,9 +8,9 @@ const DOTS = [
 export function AmbientField({ className = '' }: { className?: string }) {
   return (
     <div className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`} aria-hidden="true">
-      <div className="absolute -left-40 bottom-[-18%] h-[520px] w-[520px] rounded-full bg-electric/[0.09] blur-[110px]" />
-      <div className="absolute -right-36 top-[-12%] h-[460px] w-[460px] rounded-full bg-crimson/[0.16] blur-[110px]" />
-      <div className="absolute left-1/2 top-1/2 h-[640px] w-[640px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold/[0.05] blur-[130px]" />
+      <div className="absolute -left-40 bottom-[-18%] h-[460px] w-[460px] rounded-full bg-electric/[0.08] blur-[80px]" />
+      <div className="absolute -right-36 top-[-12%] h-[420px] w-[420px] rounded-full bg-crimson/[0.14] blur-[80px]" />
+      <div className="absolute left-1/2 top-1/2 h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold/[0.05] blur-[90px]" />
       {DOTS.map(([x, y, s, o], i) => (
         <span
           key={i}

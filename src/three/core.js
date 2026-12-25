@@ -1,4 +1,4 @@
-/* ATHRON — holographic core (Three.js 0.170.0)
+﻿/* ATHRON — holographic core (Three.js 0.170.0)
    Shader particles, inner vortex, white-gold heart, textured shell,
    8 broken segmented bands, inward streams, sparks and pulse waves.
    Lives strictly inside its own container. */
@@ -388,14 +388,19 @@ export function createCore(container, options = {}) {
     const dbg = gl.getExtension('WEBGL_debug_renderer_info');
     const gpuName = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '') : '';
     software = /swiftshader|llvmpipe|software|basic render|microsoft basic/i.test(gpuName);
-  } catch (_) { /* extension unavailable — assume hardware */ }
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, software ? 1 : isPhone ? 1.25 : 1.4);
+  } catch (_) { /* extension unavailable - assume hardware */ }
+  const lowPower = isPhone || software || (navigator.hardwareConcurrency || 4) <= 4;
+  const pixelRatio = Math.min(window.devicePixelRatio || 1, software ? 1 : isPhone ? 1.1 : lowPower ? 1.15 : 1.25);
 
   renderer.setPixelRatio(pixelRatio);
   renderer.setSize(width, height);
+  renderer.setClearColor(0x000000, 0);
+  renderer.setClearAlpha(0);
   renderer.toneMapping = THREE.NoToneMapping;
+  if ('outputColorSpace' in renderer) renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
+  scene.background = null;
   const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
   let cameraDistance = fitDistance(width, height);
   camera.position.set(0, 0, cameraDistance);
@@ -409,15 +414,22 @@ export function createCore(container, options = {}) {
 
   let composer = null;
   // Transparent clear so the orb blends into the page background (no black box).
-  renderer.setClearColor(0x000000, 0);
-  if (!isPhone && !software) {
+  // Skip bloom on low-power devices to keep the hero responsive.
+  const useBloom = !isPhone && !software && !lowPower;
+  if (useBloom) {
     composer = new EffectComposer(renderer);
     composer.setPixelRatio(pixelRatio);
     composer.setSize(width, height);
-    composer.addPass(new RenderPass(scene, camera));
-    composer.addPass(new UnrealBloomPass(new THREE.Vector2(width, height), 0.26, 0.3, 0.8));
+    const renderPass = new RenderPass(scene, camera);
+    renderPass.clearAlpha = 0;
+    composer.addPass(renderPass);
+    composer.addPass(new UnrealBloomPass(new THREE.Vector2(width, height), 0.2, 0.26, 0.84));
     composer.addPass(new OutputPass());
   }
+  renderer.domElement.style.display = 'block';
+  renderer.domElement.style.width = '100%';
+  renderer.domElement.style.height = '100%';
+  renderer.domElement.style.outline = 'none';
   container.appendChild(renderer.domElement);
 
   const root = new THREE.Group();
@@ -427,7 +439,7 @@ export function createCore(container, options = {}) {
   const disposables = [];
 
   // ---- Shader particles: shell, vortex, streams, dust ----
-  const count = software || isPhone ? 6000 : 26000;
+  const count = software || isPhone ? 5000 : lowPower ? 10000 : 15000;
   const target = new Float32Array(count * 3);
   const scatter = new Float32Array(count * 3);
   const sizes = new Float32Array(count);
@@ -586,7 +598,7 @@ export function createCore(container, options = {}) {
   }
 
   // ---- Sparks travelling along the streams ----
-  const sparkCount = isPhone ? 56 : 168;
+  const sparkCount = isPhone ? 40 : lowPower ? 84 : 120;
   const sparkPos = new Float32Array(sparkCount * 3);
   const sparkAlpha = new Float32Array(sparkCount);
   const sparkMeta = [];
@@ -972,3 +984,4 @@ export function createCore(container, options = {}) {
     },
   };
 }
+
