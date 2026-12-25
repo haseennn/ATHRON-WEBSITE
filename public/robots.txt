@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://haseennn.github.io/ATHRON-WEBSITE/sitemap.xml

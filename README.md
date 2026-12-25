@@ -1,77 +1,121 @@
-# ATHRON website
+# ATHRON Intelligence System — Website V2
 
-The public concept website for **ATHRON**: one intelligence for a smarter campus, expressed in two places — **ATHRON in your pocket** (an app concept) and **EVO** (the central robot concept).
+Public concept website for **ATHRON Intelligence System**, built around the statement **ONE INTELLIGENCE. MULTIPLE FORMS.**
 
-Everything is plain HTML, CSS and JavaScript. There is **no framework, no build step and no backend**. All local links are relative (`./...`), so the site works on GitHub Pages at the root or in a subfolder.
+It is a static, client-side React website with eight pages, no CMS, no backend and no administrative area. It is compatible with GitHub Pages at `https://haseennn.github.io/ATHRON-WEBSITE/`.
 
-The site describes a vision using "will". Phone screens and the robot are labelled **Concept**, the phone demo is explicitly a **Scripted demo**, and no statistics, dates, partners, specifications, testimonials or live college data are invented.
+> ATHRON Intelligence System is an independent technology initiative, not a registered company. Product visuals, phone screens, EVO and the capability list describe the intended identity and direction of ATHRON; the interactive phone and robot demonstrations are self-contained frontend presentations with illustrative content.
 
 ---
 
-## Pages and files
+## Pages and routes
 
+Hash-based routing is used so refreshing or directly loading any page works on static hosting without server rewrite rules.
+
+| Route | Page |
+| --- | --- |
+| `#/` | Home — Neural Core hero, idea, ecosystem, 10 capabilities, philosophy, product introductions, team, CTA |
+| `#/about` | About — identity, purpose, philosophy, broader vision |
+| `#/intelligence` | ATHRON Intelligence — central conceptual view, pillars, capability list |
+| `#/web` | ATHRON Web — interactive 6-state smartphone presentation and application relationship |
+| `#/evo` | ATHRON EVO — front-facing conceptual robot, 4 interaction focuses, relationship to central ATHRON, environments |
+| `#/team` | Team — four confirmed members with abstract initials-based profiles |
+| `#/join` | Join ATHRON — validated joining application form |
+| `#/contact` | Contact — official email, Instagram, joining CTA and enquiry form |
+
+---
+
+## Getting started
+
+Requirements: Node.js 20+ and npm.
+
+```bash
+npm install
+npm run dev        # local development server
+npm run typecheck  # TypeScript check only
+npm run build      # tsc -b && vite build -> dist/
+npm run preview    # preview the production build locally
 ```
-index.html          Vision: hero + core, vision statement, interactive campus, gateways, team
-athron-web.html     ATHRON web: phone concept, six-feature story, scripted demo, link to EVO
-evo.html            EVO: humanoid concept, five abilities, campus day, system diagram
 
-css/base.css        Shared tokens, typography, 12-column grid, nav and single footer
-css/core.css        Core frame and static CSS fallback when WebGL is unavailable
-css/home.css        Vision page layout
-css/web.css         Phone concept and story layout
-css/evo.css         EVO humanoid, timeline and diagram layout
+Base path defaults to `/ATHRON-WEBSITE/`. To build for a different subpath or a custom domain root:
 
-js/core.js          Three.js 0.170.0 holographic core (40,000 desktop / 8,000 phone particles)
-js/shared.js        Auto-hiding nav, copy-email button, GSAP/ScrollTrigger helper
-js/home.js          Hero, vision lines, interactive isometric campus, reveals
-js/web.js           Phone screen states, pinned/stacked story, scripted demo
-js/evo.js           Pointer-following head, pinned/stacked ability story, reveals
+```bash
+VITE_BASE=/ npx vite build      # domain root
+VITE_BASE=/my-repo/ npm run build
 ```
-
-### Shared design rules
-
-- Colours live in `:root` in `css/base.css`: `#050914`, `#0b1222`, `#eef0f6`, `#7f93b8`, `#ffab2e`, `#ffe2a3`.
-- Space Grotesk for headings, Source Sans 3 for body (Google Fonts with system fallbacks).
-- 12-column grid, 1200px content width, 120–160px between desktop scenes, 72px on phones.
-- The slim translucent header hides on scroll down and returns on scroll up; below 720px it becomes an accessible toggle menu.
-- **One footer shared by every page** is the only place with Instagram (`@athron.ais`, opens in a new tab with `rel="noopener noreferrer"`) and email (`athron.ais@gmail.com`, with a small copy button). The nav "Contact" link scrolls there.
-
-### What the code does
-
-- **`js/core.js`** draws the amber core only inside `.core-frame` — never as a fixed page background. It uses shader particles with flowing 3D noise, a swirling inner vortex, eight broken bands of instanced segments/ticks/glyph blocks, spiral streams, a white-gold heart, periodic pulse waves and restrained bloom. It assembles from dust on load and responds to pointer repulsion, drag spin and click/tap or keyboard shockwaves. Camera fit keeps all rings inside the frame; pixel ratio is capped at 1.5 on phones; rendering pauses off-screen or on a hidden tab.
-- **`js/shared.js`** handles navigation, the copy-email button, and a `motion()` helper that returns GSAP + ScrollTrigger only when loaded and reduced motion is off. If either CDN fails, the pages remain fully readable and usable.
-- **`js/home.js`** lights the vision lines on scroll and drives the original isometric SVG campus: choose one of five places (by button or keyboard-accessible SVG hotspot) to send a travelling pulse from EVO along the glowing path and show one "will" sentence.
-- **`js/web.js`** clones six original HTML/CSS/SVG phone screens into a desktop pinned scroll story and into a mobile/reduced-motion stack where each feature sits under its own phone state. The scripted demo steps through listening → thinking → answering without live AI or college data.
-- **`js/evo.js`** clones the original layered SVG humanoid into the pinned ability story, turns its head toward the pointer, and highlights See, Listen and speak, Think (with ATHRON), Move and Act.
-
-### Accessibility and performance
-
-- `prefers-reduced-motion: reduce` disables pinning, head tracking, looping animations and the scripted demo's timed phases; visuals stay still and readable.
-- Without WebGL, `.core-frame` shows a CSS-only static core.
-- Interactive SVG hotspots, story steps and buttons are keyboard accessible with visible focus outlines; status text uses `aria-live`.
-
----
-
-## Run locally
-
-ES modules need a local server (opening `index.html` via `file://` is blocked by browsers).
-
-- **VS Code:** right-click `index.html` → **Open with Live Server**.
-- **Node.js:** run `npx serve .` in this folder and open the printed `http://localhost:...` address.
-
----
-
-## Deploy to GitHub Pages
-
-1. Create a repository for this folder.
-2. Upload all files shown above.
-3. In **Settings → Pages**, choose **Deploy from a branch** → **main** → **/(root)**.
-4. The site will be at `https://<your-username>.github.io/<repository-name>/`. No link changes are needed.
 
 ---
 
 ## Editing content
 
-Text lives directly in the HTML files (team names and titles are in `index.html`; campus sentences are in `js/home.js`; scripted demo replies are in `js/web.js`). Colours and spacing live in `css/base.css`.
+All public copy and structured data live in `src/data/`:
 
-When editing, keep the honesty rules: describe abilities with "will", keep **Concept** labels on the phone and robot, and do not add fake statistics, dates, partners, specifications or testimonials. Instagram is `@athron.ais` and email is `athron.ais@gmail.com`, each appearing once in the shared footer.
+| File | Contents |
+| --- | --- |
+| `site.ts` | Name, tagline, description, canonical URL, official email, Instagram, legal note, form endpoint |
+| `navigation.ts` | Nav labels, codes, paths and meta descriptions |
+| `capabilities.ts` | The 10 intended capabilities and their filter domains |
+| `team.ts` | Confirmed team names, roles and abstract profile marks |
+| `products.ts` | Product descriptions, six phone screen states, demo conversation/tasks/memory, EVO highlights and environments |
+| `join.ts` | 14 areas of interest and 4 preferred teams |
+| `contact.ts` | Contact form enquiry types |
+
+Brand assets live in `public/brand/` (`athron-symbol.svg`, `favicon.svg`, `athron-wordmark.svg`, `og-image.svg`, `og-image.png`). To regenerate the PNG social preview from its SVG after editing:
+
+```bash
+node scripts/generate-og.mjs
+```
+
+Shared styles and design tokens (palette, typography, buttons, fields, panels, reduced-motion rules) are in `src/styles/index.css` and `tailwind.config.js`.
+
+---
+
+## Forms
+
+Both forms are client-side only and submit to FormSubmit's AJAX endpoint for `athron.ais@gmail.com` (`src/lib/formDelivery.ts`).
+
+**One-time activation required:** the first time a form is submitted through FormSubmit, the recipient (`athron.ais@gmail.com`) receives an activation email from FormSubmit. Delivery only works after that activation is confirmed. No live delivery is claimed until this step is completed by the ATHRON team.
+
+If the form service is unreachable or not yet activated, both forms show a clear error message and a **prefilled `mailto:` fallback** containing the entered details, so visitors can always send their message directly to `athron.ais@gmail.com`.
+
+Validation covers required fields, email format, optional phone format, multi-select requirements and minimum message lengths. In-flight submission locking prevents duplicate submits. Success/error messages use `role="status"` / `role="alert"` with live regions.
+
+---
+
+## Deployment (GitHub Pages)
+
+`.github/workflows/deploy.yml` builds `dist/` with Node 20 and deploys via the official GitHub Pages actions on pushes to `main` (or manual dispatch).
+
+1. In repository **Settings → Pages → Build and deployment**, choose **GitHub Actions** as the source.
+2. Ensure the Pages deployment has write permission (configured in the workflow).
+3. Push to `main` or run the workflow manually.
+
+Static extras: `public/sitemap.xml`, `public/robots.txt`, canonical links, Open Graph and Twitter metadata in `index.html`, updated per route in `src/components/layout/Layout.tsx`.
+
+---
+
+## Performance, accessibility and privacy
+
+- **Lazy loading:** every page is a React lazy chunk; the Three.js core (`src/three/core.js`, adapted from the archived V1 core) is dynamically imported only when near the viewport via `IntersectionObserver` + idle scheduling. GSAP ScrollTrigger is dynamically imported only on Home.
+- **Graphics fallback:** a static holographic SVG core is always rendered beneath the WebGL canvas; reduced-motion users and WebGL-unavailable browsers keep the static visual. Three.js geometries, materials, passes and renderer are disposed on unmount; particle counts are 26,000 desktop / 6,000 mobile with bloom 0.26 and capped pixel ratio.
+- **Motion:** Framer Motion page reveals and GSAP parallax respect `prefers-reduced-motion`; CSS animations are disabled under reduced motion.
+- **Accessibility:** semantic landmarks and single `h1` per route, skip-to-content link, visible focus rings, keyboard-operable tabs and multi-selects, labelled fields with `aria-invalid` / `aria-describedby`, ARIA live feedback, Escape to close the mobile drawer, descriptive SVG labels.
+- **Responsive:** tested at 1440, 820, 390 and 320 px with zero horizontal overflow.
+- **Privacy:** no analytics, tracking cookies or local storage of form data. Form submissions are handled by a third-party form service; the Join page discloses this and advises against sharing sensitive personal data. No confidential, architectural, research or internal engineering information is published.
+
+---
+
+## Archive and verification
+
+- `legacy-v1/` preserves the original V1 plain HTML/CSS/JS site for reference.
+- `scripts/verify-site.mjs` checks all 8 routes across 4 viewports for headings, overflow, links, console errors, failed requests, interactive states and reduced motion.
+- `scripts/verify-forms.mjs` checks form validation, duplicate-submit prevention, success and error fallback paths, enquiry-type query preselection and mobile Escape handling.
+
+To run the checks locally (with `npm run preview` serving on port 4173):
+
+```bash
+npm run build
+npm run preview -- --port 4173 --strictPort
+node scripts/verify-site.mjs
+node scripts/verify-forms.mjs
+```
