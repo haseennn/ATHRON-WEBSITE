@@ -116,10 +116,11 @@ export function Header() {
         (el) => !el.hasAttribute('disabled') && el.tabIndex !== -1,
       );
 
-    // Move focus into the menu.
+    // Move focus into the menu (prefer first nav item, not the backdrop close control).
     window.requestAnimationFrame(() => {
       const items = focusables();
-      (items[0] ?? toggleRef.current)?.focus();
+      const firstNavItem = items.find((el) => el.closest('nav[aria-label=\"Mobile navigation\"]'));
+      (firstNavItem ?? items[0] ?? toggleRef.current)?.focus();
     });
 
     const onKey = (e: KeyboardEvent) => {
@@ -202,7 +203,7 @@ export function Header() {
           <Link
             to="/"
             className="group inline-flex items-center gap-3 text-chalk"
-            aria-label="ATHRON — Home"
+            aria-label="ATHRON â€” Home"
             onClick={() => { setOpen(false); setHidden(false); }}
           >
             <AthronSymbol size={34} className="shrink-0 transition-transform duration-500 group-hover:rotate-[10deg]" />
