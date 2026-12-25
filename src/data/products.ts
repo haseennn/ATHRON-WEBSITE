@@ -1,4 +1,4 @@
-export interface Product {
+﻿export interface Product {
   id: string;
   name: string;
   kicker: string;
@@ -37,7 +37,7 @@ export const PRODUCTS: Product[] = [
   },
 ];
 
-export type PhoneScreenId = 'conversation' | 'voice' | 'tasks' | 'memory' | 'dashboard' | 'core';
+export type PhoneScreenId = 'home' | 'conversation' | 'voice' | 'tasks' | 'memory' | 'dashboard' | 'core';
 
 export interface PhoneScreen {
   id: PhoneScreenId;
@@ -49,11 +49,18 @@ export interface PhoneScreen {
 
 export const PHONE_SCREENS: PhoneScreen[] = [
   {
+    id: 'home',
+    label: 'Home',
+    tag: 'GREETING',
+    title: 'A calm starting point',
+    caption: 'A personal greeting and a clear invitation to speak or type.',
+  },
+  {
     id: 'conversation',
     label: 'Conversation',
     tag: 'DIALOGUE',
     title: 'Talk with ATHRON',
-    caption: 'Natural text and voice conversation inside a mobile application.',
+    caption: 'Natural conversation with clear, contextual replies.',
   },
   {
     id: 'voice',
@@ -77,18 +84,11 @@ export const PHONE_SCREENS: PhoneScreen[] = [
     caption: 'Context carried forward so you never have to start again.',
   },
   {
-    id: 'dashboard',
-    label: 'Dashboard',
-    tag: 'OVERVIEW',
-    title: 'Your day, composed',
-    caption: 'A clear application dashboard shaped around your priorities.',
-  },
-  {
     id: 'core',
     label: 'Core',
     tag: 'IDENTITY',
     title: 'The intelligence core',
-    caption: 'A visual representation of the ATHRON intelligence within the app.',
+    caption: 'A visual representation of ATHRON intelligence within the app.',
   },
 ];
 
@@ -101,23 +101,47 @@ export interface ChatLine {
 export const DEMO_CONVERSATION: ChatLine[] = [
   {
     from: 'user',
-    text: 'ATHRON, help me organise my day.',
-    time: '09:14',
+    text: "What's on my schedule today?",
+    time: '7:42 PM',
   },
   {
     from: 'athron',
-    text: "I've organised your priorities and prepared your schedule. Your first focus block starts at 10:00.",
-    time: '09:14',
+    text: 'Your next class begins at 10:30 AM. You also have a project check-in at 2:00 PM.',
+    time: '7:42 PM',
+  },
+];
+
+export interface DemoPrompt {
+  id: string;
+  prompt: string;
+  response: string;
+  note: string;
+}
+
+export const WEB_DEMO_PROMPTS: DemoPrompt[] = [
+  {
+    id: 'schedule',
+    prompt: "What's on my schedule?",
+    response: 'Your next class begins at 10:30 AM. After that, you have a free hour before the 2:00 PM project check-in.',
+    note: 'Schedule lookup (demo)',
   },
   {
-    from: 'user',
-    text: 'Move the afternoon review to tomorrow.',
-    time: '09:15',
+    id: 'plan',
+    prompt: 'Help me plan my day.',
+    response: "I can block 9:00–10:00 AM for revision, keep 10:30 AM for class, and reserve 4:00 PM for your assignment draft.",
+    note: 'Planning (demo)',
   },
   {
-    from: 'athron',
-    text: 'Done. I have kept your study block intact and noted the change for tomorrow.',
-    time: '09:15',
+    id: 'remember',
+    prompt: 'Remember this for later.',
+    response: "Saved. I'll remember: \"Bring the lab record for tomorrow's session.\" You can ask me about it anytime.",
+    note: 'Memory (demo)',
+  },
+  {
+    id: 'campus',
+    prompt: 'Find information about my campus.',
+    response: 'The main office is in Block A, ground floor. Library hours today are 8:00 AM to 6:00 PM. Want directions?',
+    note: 'Campus info (demo)',
   },
 ];
 
@@ -137,7 +161,53 @@ export const DEMO_TASKS: DemoTask[] = [
 export const DEMO_MEMORY = [
   { label: 'Preference', value: 'Morning focus blocks' },
   { label: 'Context', value: 'Preparing for a design review' },
-  { label: 'Reminder', value: 'Afternoon review → tomorrow' },
+  { label: 'Reminder', value: 'Bring lab record tomorrow' },
+];
+
+export interface WebCapability {
+  id: string;
+  title: string;
+  description: string;
+  icon: 'conversation' | 'memory' | 'autonomy' | 'devices' | 'vision';
+  status: 'demo' | 'planned';
+}
+
+export const WEB_CAPABILITIES: WebCapability[] = [
+  {
+    id: 'conversation',
+    title: 'Conversational Intelligence',
+    description: 'Natural voice and text interaction designed to feel clear and human.',
+    icon: 'conversation',
+    status: 'demo',
+  },
+  {
+    id: 'memory',
+    title: 'Contextual Memory',
+    description: 'Remembers preferences and context so conversations can continue naturally.',
+    icon: 'memory',
+    status: 'planned',
+  },
+  {
+    id: 'autonomy',
+    title: 'Autonomous Assistance',
+    description: 'Helps plan, organise, and carry out everyday digital tasks.',
+    icon: 'autonomy',
+    status: 'planned',
+  },
+  {
+    id: 'devices',
+    title: 'Connected Devices',
+    description: 'Designed to connect with ATHRON experiences across apps and devices.',
+    icon: 'devices',
+    status: 'planned',
+  },
+  {
+    id: 'vision',
+    title: 'Visual Understanding',
+    description: 'Planned perception capabilities for understanding images and surroundings.',
+    icon: 'vision',
+    status: 'planned',
+  },
 ];
 
 export interface EvoHighlight {
@@ -155,7 +225,7 @@ export const EVO_HIGHLIGHTS: EvoHighlight[] = [
     title: 'Voice interaction',
     description:
       'EVO speaks and listens in natural conversation, bringing a human rhythm to interaction with intelligence.',
-    signal: 'SPEAK · LISTEN · RESPOND',
+    signal: 'SPEAK • LISTEN • RESPOND',
   },
   {
     id: 'perception',
@@ -163,7 +233,7 @@ export const EVO_HIGHLIGHTS: EvoHighlight[] = [
     title: 'Environmental perception',
     description:
       'It reads its surroundings and responds to the space and people around it, rather than existing behind a screen.',
-    signal: 'SEE · SENSE · UNDERSTAND',
+    signal: 'SEE • SENSE • UNDERSTAND',
   },
   {
     id: 'presence',
@@ -171,7 +241,7 @@ export const EVO_HIGHLIGHTS: EvoHighlight[] = [
     title: 'Physical interaction',
     description:
       'Designed to move through real environments and assist in ways a purely digital interface cannot.',
-    signal: 'MOVE · ASSIST · ENGAGE',
+    signal: 'MOVE • ASSIST • ENGAGE',
   },
   {
     id: 'intelligence',
@@ -180,6 +250,95 @@ export const EVO_HIGHLIGHTS: EvoHighlight[] = [
     description:
       'EVO receives information from central ATHRON intelligence and also carries its own specialised intelligence for physical interaction.',
     signal: 'ATHRON ↔ EVO',
+  },
+];
+
+export type EvoState = 'idle' | 'listening' | 'responding';
+
+export interface EvoStateInfo {
+  id: EvoState;
+  label: string;
+  detail: string;
+  status: string;
+}
+
+export const EVO_STATES: EvoStateInfo[] = [
+  { id: 'idle', label: 'Idle', detail: 'Calm, present, and ready.', status: 'STANDING BY' },
+  { id: 'listening', label: 'Listening', detail: 'Attentive to a person nearby.', status: 'LISTENING' },
+  { id: 'responding', label: 'Responding', detail: 'Communicating with a clear voice.', status: 'RESPONDING' },
+];
+
+export interface EvoCapability {
+  id: string;
+  title: string;
+  description: string;
+  status: 'concept' | 'planned';
+}
+
+export const EVO_CAPABILITIES: EvoCapability[] = [
+  {
+    id: 'interaction',
+    title: 'Human Interaction',
+    description: 'Voice-based communication designed to feel natural and approachable.',
+    status: 'concept',
+  },
+  {
+    id: 'awareness',
+    title: 'Environmental Awareness',
+    description: 'Understanding surroundings through available sensors and perception systems.',
+    status: 'planned',
+  },
+  {
+    id: 'campus',
+    title: 'Campus Assistance',
+    description: 'Helping visitors navigate and locate campus facilities and information.',
+    status: 'concept',
+  },
+  {
+    id: 'presence',
+    title: 'Physical Presence',
+    description: 'Bringing ATHRON’s digital intelligence into real-world spaces.',
+    status: 'concept',
+  },
+  {
+    id: 'connected',
+    title: 'Connected Intelligence',
+    description: 'Communicating with ATHRON Web and other connected ATHRON systems.',
+    status: 'planned',
+  },
+];
+
+export interface EvoScenarioStep {
+  id: string;
+  speaker: 'student' | 'evo';
+  text: string;
+  caption: string;
+}
+
+export const EVO_SCENARIO: EvoScenarioStep[] = [
+  {
+    id: 'approach',
+    speaker: 'student',
+    text: 'A student approaches ATHRON EVO at the campus entrance.',
+    caption: 'Approach',
+  },
+  {
+    id: 'welcome',
+    speaker: 'evo',
+    text: "Hello. Welcome to campus. How can I help you today?",
+    caption: 'Welcome',
+  },
+  {
+    id: 'question',
+    speaker: 'student',
+    text: "Where can I find Lab 204?",
+    caption: 'Question',
+  },
+  {
+    id: 'answer',
+    speaker: 'evo',
+    text: "Lab 204 is in Block B, second floor. Take the main corridor and turn left at the stairs.",
+    caption: 'Guidance',
   },
 ];
 

@@ -1,17 +1,18 @@
-import { useEffect, useRef, useState } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
 
 export type EvoFocus = 'voice' | 'perception' | 'presence' | 'intelligence';
+export type EvoState = 'idle' | 'listening' | 'responding';
 
 interface EvoFigureProps {
   focus?: EvoFocus;
+  state?: EvoState;
   className?: string;
   interactive?: boolean;
 }
 
 /** Original conceptual illustration of ATHRON EVO — external form only. */
-export function EvoFigure({ focus = 'intelligence', className = '', interactive = true }: EvoFigureProps) {
+export function EvoFigure({ focus = 'intelligence', state = 'idle', className = '', interactive = true }: EvoFigureProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
-  const headRef = useRef<SVGGElement>(null);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
@@ -36,18 +37,21 @@ export function EvoFigure({ focus = 'intelligence', className = '', interactive 
   }, [interactive]);
 
   const glow = (key: EvoFocus) => (focus === key ? 0.95 : 0.45);
+  const listening = state === 'listening' || focus === 'perception';
+  const responding = state === 'responding' || focus === 'voice';
+  const active = state !== 'idle';
 
   return (
     <div ref={wrapRef} className={`relative ${className}`}>
       <svg
         viewBox="0 0 520 720"
-        className="w-full h-auto max-h-[76vh] mx-auto"
+        className="mx-auto h-auto max-h-[76vh] w-full"
         role="img"
         aria-label="Conceptual illustration of ATHRON EVO, a friendly humanoid robot with a golden intelligence core"
       >
         <defs>
           <radialGradient id="evoHalo" cx="50%" cy="46%" r="50%">
-            <stop offset="0%" stopColor="#D6A84B" stopOpacity="0.2" />
+            <stop offset="0%" stopColor="#D6A84B" stopOpacity={active ? '0.26' : '0.2'} />
             <stop offset="100%" stopColor="#D6A84B" stopOpacity="0" />
           </radialGradient>
           <radialGradient id="evoHeart" cx="50%" cy="50%" r="50%">
@@ -60,6 +64,13 @@ export function EvoFigure({ focus = 'intelligence', className = '', interactive 
             <stop offset="0%" stopColor="#212736" />
             <stop offset="100%" stopColor="#0D1018" />
           </linearGradient>
+          <filter id="evoSoftGlow">
+            <feGaussianBlur stdDeviation="4" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
         </defs>
 
         <ellipse cx="260" cy="340" rx="236" ry="292" fill="url(#evoHalo)" />
@@ -67,7 +78,7 @@ export function EvoFigure({ focus = 'intelligence', className = '', interactive 
         <path d="M92 682 H428" stroke="rgba(214,168,75,0.24)" strokeWidth="1" />
 
         {/* Holographic spatial rings behind EVO */}
-        <g fill="none" stroke="#D6A84B" strokeOpacity="0.16" strokeWidth="1">
+        <g fill="none" stroke="#D6A84B" strokeOpacity={active ? '0.2' : '0.16'} strokeWidth="1">
           <ellipse cx="260" cy="340" rx="210" ry="210" strokeDasharray="8 14" />
           <ellipse cx="260" cy="340" rx="188" ry="188" strokeOpacity="0.08" />
         </g>
@@ -110,7 +121,7 @@ export function EvoFigure({ focus = 'intelligence', className = '', interactive 
 
         {/* ATHRON intelligence core emblem on chest */}
         <g opacity={glow('intelligence')}>
-          <circle cx="260" cy="326" r="46" fill="url(#evoHeart)" opacity="0.42" />
+          <circle cx="260" cy="326" r="46" fill="url(#evoHeart)" opacity={state === 'responding' ? 0.56 : 0.42} />
           <g className="animate-orb-spin" style={{ transformOrigin: '260px 326px' }}>
             <circle cx="260" cy="326" r="40" fill="none" stroke="rgba(214,168,75,0.75)" strokeWidth="1.6" strokeDasharray="24 8 6 8" />
           </g>
@@ -131,7 +142,6 @@ export function EvoFigure({ focus = 'intelligence', className = '', interactive 
 
         {/* Head — subtly follows pointer */}
         <g
-          ref={headRef}
           style={{
             transform: `rotate(${tilt.y}deg, 260px 220px) translateY(${tilt.x * 0.3}px)`,
             transition: 'transform 0.45s cubic-bezier(0.22,1,0.36,1)',
@@ -143,30 +153,33 @@ export function EvoFigure({ focus = 'intelligence', className = '', interactive 
           <path
             d="M218 150 Q260 136 302 150 L298 184 Q260 194 222 184 Z"
             fill="#08090D"
-            stroke="rgba(214,168,75,0.8)"
+            stroke={listening ? 'rgba(131,199,255,0.9)' : 'rgba(214,168,75,0.8)'}
             strokeWidth="1.4"
             opacity={glow('perception')}
           />
-          <path d="M230 164 Q260 158 290 164" fill="none" stroke="#F0CF83" strokeWidth="3" strokeLinecap="round" opacity={glow('perception')} />
+          <path d="M230 164 Q260 158 290 164" fill="none" stroke={listening ? '#BFE3FF' : '#F0CF83'} strokeWidth={listening ? 3.4 : 3} strokeLinecap="round" opacity={listening ? 1 : glow('perception')} />
           <circle cx="206" cy="168" r="7" fill="#0D1018" stroke="rgba(214,168,75,0.6)" strokeWidth="1.2" />
           <circle cx="314" cy="168" r="7" fill="#0D1018" stroke="rgba(214,168,75,0.6)" strokeWidth="1.2" />
-          <g opacity={glow('voice')}>
+          <g opacity={responding ? 1 : glow('voice')}>
             <path d="M242 200 H278 M246 207 H274" stroke="#F0CF83" strokeWidth="1.6" strokeLinecap="round" />
           </g>
           <path d="M226 120 Q260 106 294 120" fill="none" stroke="rgba(240,207,131,0.35)" strokeWidth="1" />
-          <circle cx="260" cy="126" r="2" fill="#F04452" opacity="0.8" />
+          <circle cx="260" cy="126" r="2" fill={responding ? '#F0CF83' : '#F04452'} opacity="0.9" filter={responding ? 'url(#evoSoftGlow)' : undefined} />
         </g>
 
         {/* Perception arcs */}
-        {focus === 'perception' && (
-          <g fill="none" stroke="#83C7FF" strokeWidth="1.2" strokeOpacity="0.6" className="animate-pulse-line">
+        {(focus === 'perception' || state === 'listening') && (
+          <g fill="none" stroke="#83C7FF" strokeWidth="1.2" strokeOpacity="0.7" className="animate-pulse-line">
             <path d="M180 128 Q160 162 180 196" />
+            <path d="M164 120 Q138 162 164 204" strokeOpacity="0.35" />
             <path d="M340 128 Q360 162 340 196" stroke="#F0CF83" />
+            <path d="M356 120 Q382 162 356 204" stroke="#F0CF83" strokeOpacity="0.35" />
           </g>
         )}
-        {focus === 'voice' && (
-          <g stroke="#F0CF83" strokeWidth="1.6" strokeLinecap="round" opacity="0.75">
-            <path d="M356 190 V206 M366 184 V212 M376 190 V206" />
+        {(focus === 'voice' || state === 'responding') && (
+          <g stroke="#F0CF83" strokeWidth="1.6" strokeLinecap="round" opacity="0.8">
+            <path d="M344 188 V208 M354 182 V214 M364 188 V208" />
+            <path d="M156 188 V208 M146 182 V214 M136 188 V208" strokeOpacity="0.35" />
           </g>
         )}
       </svg>
