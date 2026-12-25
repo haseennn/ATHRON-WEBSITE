@@ -3,7 +3,6 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Header } from '../navigation/Header';
 import { Footer } from './Footer';
-import { Loader } from '../animation/Loader';
 import { SITE } from '../../data/site';
 import { NAV_ITEMS } from '../../data/navigation';
 
@@ -32,7 +31,6 @@ export function Layout() {
 
   return (
     <div className="flex min-h-screen flex-col bg-void pt-[72px]">
-      <Loader />
       <Header />
       <main id="main" tabIndex={-1} className="relative flex-1 focus:outline-none">
         <motion.div

@@ -360,7 +360,7 @@ const SPARK_FRAG = `
 export function createCore(container, options = {}) {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const canvas = document.createElement('canvas');
-  const attributes = { antialias: true, powerPreference: 'high-performance', alpha: false };
+  const attributes = { antialias: true, powerPreference: 'high-performance', alpha: true };
   const gl = canvas.getContext('webgl2', attributes) || canvas.getContext('webgl', attributes);
   if (!gl) {
     container.classList.add('is-fallback');
@@ -368,7 +368,7 @@ export function createCore(container, options = {}) {
   }
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: true, powerPreference: 'high-performance', alpha: false });
+    renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: true, powerPreference: 'high-performance', alpha: true });
   } catch (error) {
     container.classList.add('is-fallback');
     return { available: false, dispose() {} };
@@ -404,17 +404,15 @@ export function createCore(container, options = {}) {
   }
 
   let composer = null;
+  // Transparent clear so the orb blends into the page background (no black box).
+  renderer.setClearColor(0x000000, 0);
   if (!isPhone && !software) {
-    // OutputPass converts to sRGB; pre-decode the clear colour to keep #08090D exact.
-    renderer.setClearColor(new THREE.Color(BG).convertSRGBToLinear(), 1);
     composer = new EffectComposer(renderer);
     composer.setPixelRatio(pixelRatio);
     composer.setSize(width, height);
     composer.addPass(new RenderPass(scene, camera));
     composer.addPass(new UnrealBloomPass(new THREE.Vector2(width, height), 0.26, 0.3, 0.8));
     composer.addPass(new OutputPass());
-  } else {
-    renderer.setClearColor(new THREE.Color(BG), 1);
   }
   container.appendChild(renderer.domElement);
 
