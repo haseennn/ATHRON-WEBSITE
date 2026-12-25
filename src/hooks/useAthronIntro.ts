@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ATHRON_INTRO_SEGMENTS, type IntroSegment } from '../data/athronIntro';
 import {
+  ATHRON_VOICE_DEFAULTS,
   createSpeechSession,
   isSpeechSupported,
   warmupVoices,
@@ -20,7 +21,7 @@ export interface AthronIntroState {
   statusLabel: string;
 }
 
-const SESSION_KEY = 'athron:intro:played:v1';
+const SESSION_KEY = 'athron:intro:played:v2';
 const INTRO_DELAY_MS = 5000;
 const AWAKEN_LEAD_MS = 900;
 
@@ -204,7 +205,12 @@ export function useAthronIntro() {
             setPhaseSafe(completedRef.current ? 'completed' : 'idle');
           },
         },
-        { muted: mutedRef.current, rate: 0.92, pitch: 0.96, volume: 1 },
+        {
+          muted: mutedRef.current,
+          rate: ATHRON_VOICE_DEFAULTS.rate,
+          pitch: ATHRON_VOICE_DEFAULTS.pitch,
+          volume: ATHRON_VOICE_DEFAULTS.volume,
+        },
       );
 
       sessionRef.current = session;

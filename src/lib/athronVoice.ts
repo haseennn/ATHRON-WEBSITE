@@ -17,57 +17,102 @@ export interface SpeakOptions {
   volume?: number;
 }
 
-const PREFERRED_VOICE_NAMES = [
-  'Microsoft Guy Online (Natural)',
-  'Microsoft Aria Online (Natural)',
-  'Microsoft Jenny Online (Natural)',
+// Tuned for a calm, confident, sophisticated personal-assistant delivery.
+// Slightly slower and slightly deeper than default browser speech.
+export const ATHRON_VOICE_DEFAULTS = {
+  rate: 0.9,
+  pitch: 0.92,
+  volume: 1,
+} as const;
+
+// Preference hints only (not hard requirements). The final choice is always
+// made dynamically from the voices actually available on the current device.
+const PREFERRED_VOICE_NAME_HINTS = [
   'Google UK English Male',
-  'Google US English',
+  'Microsoft Ryan Online (Natural)',
+  'Microsoft George Online (Natural)',
   'Daniel',
-  'Alex',
-  'Samantha',
   'Arthur',
+  'George',
+  'Ryan',
+  'Oliver',
+  'Thomas',
+  'Brian',
+  'Google UK English Female',
+  'Microsoft Sonia Online (Natural)',
+  'Microsoft Libby Online (Natural)',
+  'Serena',
+  'Kate',
+  'Martha',
+  'Microsoft Guy Online (Natural)',
+  'Christopher',
+  'Andrew',
+  'Roger',
+  'Eric',
 ];
 
 function scoreVoice(voice: SpeechSynthesisVoice): number {
   const name = voice.name.toLowerCase();
-  const lang = (voice.lang || '').toLowerCase();
+  const lang = (voice.lang || '').toLowerCase().replace('_', '-');
   let score = 0;
 
-  if (lang.startsWith('en')) score += 20;
-  if (lang === 'en-us') score += 6;
-  if (lang === 'en-gb') score += 8;
-  if (lang.startsWith('en-')) score += 2;
+  // Language: strongly prefer British English for the requested accent.
+  if (lang === 'en-gb') score += 140;
+  else if (lang.startsWith('en-gb')) score += 130;
+  else if (lang === 'en-ie' || lang.startsWith('en-ie')) score += 70; // nearby accent, acceptable
+  else if (lang === 'en-au' || lang.startsWith('en-au')) score += 55;
+  else if (lang === 'en-nz' || lang.startsWith('en-nz')) score += 50;
+  else if (lang === 'en-us' || lang.startsWith('en-us')) score += 35;
+  else if (lang.startsWith('en')) score += 30;
+  else return -1000; // non-English voices are not suitable for this intro
 
-  // Prefer natural/neural/premium voices when available.
-  if (name.includes('natural')) score += 40;
-  if (name.includes('neural')) score += 35;
-  if (name.includes('online')) score += 18;
-  if (name.includes('premium')) score += 12;
-  if (name.includes('enhanced')) score += 10;
+  // Voice quality: prefer natural/neural/premium voices for smooth delivery.
+  if (name.includes('natural')) score += 60;
+  if (name.includes('neural')) score += 55;
+  if (name.includes('online')) score += 16;
+  if (name.includes('premium')) score += 18;
+  if (name.includes('enhanced')) score += 14;
 
-  // Prefer a calm male-leaning voice when clearly labeled, but don't overfit.
-  if (name.includes('guy')) score += 18;
-  if (name.includes('daniel')) score += 14;
-  if (name.includes('alex')) score += 10;
-  if (name.includes('arthur')) score += 10;
-  if (name.includes('george')) score += 10;
+  // Personality: prefer mature male voices when labeled (slightly deeper tone).
+  if (name.includes('male')) score += 14;
+  if (name.includes('daniel')) score += 18;
+  if (name.includes('george')) score += 18;
+  if (name.includes('arthur')) score += 16;
+  if (name.includes('ryan')) score += 16;
+  if (name.includes('oliver')) score += 12;
+  if (name.includes('thomas')) score += 10;
+  if (name.includes('brian')) score += 10;
   if (name.includes('james')) score += 8;
-  if (name.includes('ryan')) score += 8;
-  if (name.includes('male')) score += 4;
+  if (name.includes('guy')) score += 10;
+  if (name.includes('christopher')) score += 8;
+  if (name.includes('andrew')) score += 8;
+  if (name.includes('roger')) score += 8;
+  if (name.includes('eric')) score += 6;
 
-  // Deprioritize obviously novelty/compact voices.
-  if (name.includes('compact')) score -= 10;
-  if (name.includes('whisper')) score -= 20;
+  // Good British female voices are acceptable fallback (still British accent).
+  if (name.includes('sonia')) score += 10;
+  if (name.includes('libby')) score += 10;
+  if (name.includes('serena')) score += 9;
+  if (name.includes('kate')) score += 8;
+  if (name.includes('martha')) score += 8;
+  if (name.includes('hazel')) score += 6;
 
-  for (let i = 0; i < PREFERRED_VOICE_NAMES.length; i++) {
-    if (name.includes(PREFERRED_VOICE_NAMES[i].toLowerCase())) {
-      score += Math.max(0, 18 - i);
+  // Avoid novelty/compact/childish voices.
+  if (name.includes('compact')) score -= 20;
+  if (name.includes('whisper')) score -= 40;
+  if (name.includes('child')) score -= 40;
+  if (name.includes('kid')) score -= 40;
+
+  // Mild preference hints (dynamic; only applied when name matches).
+  for (let i = 0; i < PREFERRED_VOICE_NAME_HINTS.length; i++) {
+    if (name.includes(PREFERRED_VOICE_NAME_HINTS[i].toLowerCase())) {
+      score += Math.max(0, 14 - i);
     }
   }
 
-  if (voice.default) score += 2;
-  if (voice.localService) score += 1;
+  // Small tie-breakers.
+  if (voice.localService) score += 2;
+  if (voice.default) score += 1;
   return score;
 }
 
@@ -213,11 +258,11 @@ export class AthronSpeechSession {
         // Some environments reject non-native voice objects; fall back to lang/rate only.
       }
     }
-    // Slightly measured, natural, confident.
-    utterance.rate = this.options.rate ?? 0.92;
-    utterance.pitch = this.options.pitch ?? 0.96;
-    utterance.volume = this.options.volume ?? 1;
-    utterance.lang = voice?.lang || 'en-US';
+    // Calm, confident, measured delivery (slightly deep, not rushed).
+    utterance.rate = this.options.rate ?? ATHRON_VOICE_DEFAULTS.rate;
+    utterance.pitch = this.options.pitch ?? ATHRON_VOICE_DEFAULTS.pitch;
+    utterance.volume = this.options.volume ?? ATHRON_VOICE_DEFAULTS.volume;
+    utterance.lang = voice?.lang || 'en-GB';
 
     let startFired = false;
     let endFired = false;
