@@ -37,11 +37,11 @@ npm run build      # tsc -b && vite build -> dist/
 npm run preview    # preview the production build locally
 ```
 
-Base path defaults to `/ATHRON-WEBSITE/`. To build for a different subpath or a custom domain root:
+Base path defaults to `./` (relative), which works for local static hosting and GitHub Pages project sites. To force an explicit base:
 
 ```bash
-VITE_BASE=/ npx vite build      # domain root
-VITE_BASE=/my-repo/ npm run build
+VITE_BASE=/ATHRON-WEBSITE/ npm run build   # explicit project path
+VITE_BASE=/ npx vite build                  # domain root
 ```
 
 ---
